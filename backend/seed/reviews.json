@@ -1,0 +1,1654 @@
+{
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000b01",
+      "email": "reviewer01@studyspot.test",
+      "displayName": "Nour A."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b02",
+      "email": "reviewer02@studyspot.test",
+      "displayName": "Youssef M."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b03",
+      "email": "reviewer03@studyspot.test",
+      "displayName": "Salma K."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b04",
+      "email": "reviewer04@studyspot.test",
+      "displayName": "Omar H."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b05",
+      "email": "reviewer05@studyspot.test",
+      "displayName": "Malak S."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b06",
+      "email": "reviewer06@studyspot.test",
+      "displayName": "Ahmed T."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b07",
+      "email": "reviewer07@studyspot.test",
+      "displayName": "Farida E."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b08",
+      "email": "reviewer08@studyspot.test",
+      "displayName": "Karim R."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b09",
+      "email": "reviewer09@studyspot.test",
+      "displayName": "Hana Z."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b10",
+      "email": "reviewer10@studyspot.test",
+      "displayName": "Ali F."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b11",
+      "email": "reviewer11@studyspot.test",
+      "displayName": "Laila N."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b12",
+      "email": "reviewer12@studyspot.test",
+      "displayName": "Mostafa G."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b13",
+      "email": "reviewer13@studyspot.test",
+      "displayName": "Jana W."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b14",
+      "email": "reviewer14@studyspot.test",
+      "displayName": "Seif B."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b15",
+      "email": "reviewer15@studyspot.test",
+      "displayName": "Mariam D."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000b16",
+      "email": "reviewer16@studyspot.test",
+      "displayName": "Ziad L."
+    }
+  ],
+  "reviews": [
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 4,
+      "text": "There are sockets at almost every table.",
+      "daysAgo": 99
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 2,
+      "text": null,
+      "daysAgo": 11
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": "Great tea selection and very reasonable prices for students. There are sockets at almost every table.",
+      "daysAgo": 41
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 119
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 44
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 59
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000001",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 91
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 62
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 3,
+      "text": "Nice place but it gets crowded after 6 pm.",
+      "daysAgo": 105
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "Prices are on the high side, but the quality is there. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 19
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 16
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000002",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": "Hardly any outlets, come with a charged laptop.",
+      "daysAgo": 70
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 35
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "There are sockets at almost every table.",
+      "daysAgo": 119
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 89
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 117
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 4,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me.",
+      "daysAgo": 118
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000003",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 58
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000004",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 48
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000004",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 58
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000004",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 79
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000004",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once. Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 86
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000005",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 4,
+      "text": "Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 63
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000005",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 77
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000005",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 86
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000005",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 53
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000005",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 26
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000006",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 4
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000006",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 58
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000006",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 20
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000007",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 52
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000007",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 7
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000007",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 62
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000007",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 113
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000008",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 2,
+      "text": "The Wi-Fi is slow, bring your own data. Wi-Fi kept disconnecting, had to use my hotspot.",
+      "daysAgo": 50
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000008",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 105
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000008",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": "Spacious tables, enough room for a laptop and notes. Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 62
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000008",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 109
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000009",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Good spot for group projects, big tables and they do not mind us talking. Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 109
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000009",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 4,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me.",
+      "daysAgo": 72
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000009",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard. Wi-Fi kept disconnecting, had to use my hotspot.",
+      "daysAgo": 97
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000010",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background. Great tea selection and very reasonable prices for students.",
+      "daysAgo": 88
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000010",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me.",
+      "daysAgo": 24
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000010",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 41
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000010",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000011",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": "Prices are on the high side, but the quality is there.",
+      "daysAgo": 110
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000011",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week. Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 84
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000011",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 5,
+      "text": "Spacious tables, enough room for a laptop and notes. Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 55
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000011",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 4,
+      "text": "Prices are on the high side, but the quality is there.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000011",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 2,
+      "text": "Waited ages for my order and the place was packed.",
+      "daysAgo": 46
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 116
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 5,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 15
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 17
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 2,
+      "text": "Waited ages for my order and the place was packed. Overpriced for what you get, and very crowded.",
+      "daysAgo": 46
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 54
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 3,
+      "text": "Decent coffee, a bit noisy around lunchtime.",
+      "daysAgo": 120
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 2,
+      "text": "Waited ages for my order and the place was packed.",
+      "daysAgo": 33
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000012",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 3,
+      "text": "Nice place but it gets crowded after 6 pm. Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 41
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 41
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": "Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 29
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 96
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 107
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that. Decent coffee, a bit noisy around lunchtime.",
+      "daysAgo": 59
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 40
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 3,
+      "text": "Decent coffee, a bit noisy around lunchtime. Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 115
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000013",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 5
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000014",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 3
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000014",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 3,
+      "text": "No Wi-Fi here, but that actually helped me focus.",
+      "daysAgo": 51
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000014",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 104
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000015",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that. The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 25
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000015",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 5,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 37
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000015",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 3,
+      "text": "Decent coffee, a bit noisy around lunchtime.",
+      "daysAgo": 109
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000015",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 46
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 83
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 39
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 63
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 49
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings. Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 67
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 59
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 64
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000017",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 64
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000017",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 118
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000017",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 107
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000017",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 5,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 95
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000017",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 16
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 3,
+      "text": "Wi-Fi kept disconnecting, had to use my hotspot. Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 82
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 43
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 3,
+      "text": "The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 87
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 3,
+      "text": "Wi-Fi kept disconnecting, had to use my hotspot.",
+      "daysAgo": 98
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 52
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000018",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 4,
+      "text": "There are sockets at almost every table. Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 33
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 5,
+      "text": "Plenty of outlets near the tables, which is a lifesaver. Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 100
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 80
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 3,
+      "text": "The Wi-Fi is slow, bring your own data. Nice place but it gets crowded after 6 pm.",
+      "daysAgo": 20
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 27
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that. Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 88
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 35
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 117
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 63
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week. We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 48
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 5,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 39
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 4,
+      "text": "Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 83
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 110
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 77
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 47
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 112
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 5,
+      "text": "Comfortable chairs and good lighting, rare for a café. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 17
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 18
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 47
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 78
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 19
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000021",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000022",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week. Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 7
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000022",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 70
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000022",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 2,
+      "text": "Way too loud to study, music was blasting. The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 12
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000022",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 2,
+      "text": "Overpriced for what you get, and very crowded.",
+      "daysAgo": 66
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000022",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 46
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that. Wi-Fi kept disconnecting, had to use my hotspot.",
+      "daysAgo": 28
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week. Great tea selection and very reasonable prices for students.",
+      "daysAgo": 59
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 5,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 72
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 3,
+      "text": "Hardly any outlets, come with a charged laptop. Decent coffee, a bit noisy around lunchtime.",
+      "daysAgo": 15
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 23
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 55
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 35
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000023",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 5,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 62
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 2,
+      "text": "The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 7
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": "The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 33
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students. We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 68
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 11
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 83
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me. Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 94
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 61
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 5,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 66
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 77
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000025",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 62
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking. Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 41
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "There are sockets at almost every table.",
+      "daysAgo": 112
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 48
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 103
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 3,
+      "text": "Nice place but it gets crowded after 6 pm.",
+      "daysAgo": 1
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000026",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 117
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000027",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 4,
+      "text": "Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 116
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000027",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 89
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000027",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 120
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000027",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 5,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 7
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000027",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 27
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 2,
+      "text": "Waited ages for my order and the place was packed. Way too loud to study, music was blasting.",
+      "daysAgo": 30
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 5
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 22
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 3,
+      "text": "Decent coffee, a bit noisy around lunchtime. Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 44
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 1,
+      "text": null,
+      "daysAgo": 10
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 5,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 73
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 103
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 3,
+      "text": "Wi-Fi kept disconnecting, had to use my hotspot.",
+      "daysAgo": 46
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 5,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me.",
+      "daysAgo": 49
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 74
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 4
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 3,
+      "text": "The Wi-Fi is slow, bring your own data.",
+      "daysAgo": 59
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000029",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 3,
+      "text": "Hardly any outlets, come with a charged laptop.",
+      "daysAgo": 65
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 4,
+      "text": null,
+      "daysAgo": 78
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 5,
+      "text": "Very cheap, great for a student budget.",
+      "daysAgo": 16
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings. Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 9
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Great tea selection and very reasonable prices for students.",
+      "daysAgo": 107
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that. No Wi-Fi here, but that actually helped me focus.",
+      "daysAgo": 38
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000030",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 28
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000031",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 17
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000031",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 4,
+      "text": "Spacious tables, enough room for a laptop and notes. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 70
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000031",
+      "userId": "00000000-0000-4000-8000-000000000b14",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine.",
+      "daysAgo": 45
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000031",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 80
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000031",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us. Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 86
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 108
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 4,
+      "text": "Spacious tables, enough room for a laptop and notes. We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 66
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 45
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 68
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 72
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000032",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000033",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 4,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 4
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000033",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 5,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 51
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000033",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 5,
+      "text": "Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 13
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000034",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking. Staff are friendly and the coffee is strong. My go-to before exams.",
+      "daysAgo": 53
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000034",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us. Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 63
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000034",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 45
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000034",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 71
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000034",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 5,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 17
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 3,
+      "text": "Nice place but it gets crowded after 6 pm.",
+      "daysAgo": 9
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 55
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 5,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me.",
+      "daysAgo": 102
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b08",
+      "rating": 5,
+      "text": "Quiet enough to focus, with soft music in the background. Great tea selection and very reasonable prices for students.",
+      "daysAgo": 89
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 74
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once. Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 111
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 72
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000035",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 95
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 4,
+      "text": "Wi-Fi was fast the whole time, video calls worked fine. Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 112
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": "Reliable Wi-Fi, never dropped once. Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 44
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Plenty of outlets near the tables, which is a lifesaver. Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 55
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 3,
+      "text": "Okay for studying in the morning, too loud on weekends.",
+      "daysAgo": 14
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 5,
+      "text": "Spacious tables, enough room for a laptop and notes.",
+      "daysAgo": 42
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000037",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 4,
+      "text": "Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 2
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000037",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Reliable Wi-Fi, never dropped once. Very cheap, great for a student budget.",
+      "daysAgo": 70
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000037",
+      "userId": "00000000-0000-4000-8000-000000000b06",
+      "rating": 5,
+      "text": "Very cheap, great for a student budget. Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 50
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000037",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 4,
+      "text": "We met here for our group assignment, plenty of space for five of us. Comfortable chairs and good lighting, rare for a café.",
+      "daysAgo": 10
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000037",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 5,
+      "text": "Comfortable chairs and good lighting, rare for a café. Very cheap, great for a student budget.",
+      "daysAgo": 112
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b15",
+      "rating": 5,
+      "text": "We met here for our group assignment, plenty of space for five of us.",
+      "daysAgo": 9
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 5,
+      "text": null,
+      "daysAgo": 76
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 5,
+      "text": "Perfect for a long study session, I stayed four hours and nobody rushed me. Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 97
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Good spot for group projects, big tables and they do not mind us talking.",
+      "daysAgo": 48
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b09",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard. Nice place but it gets crowded after 6 pm.",
+      "daysAgo": 20
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b12",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 22
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000038",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 106
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b05",
+      "rating": 3,
+      "text": "Good for an hour or two, chairs get uncomfortable after that.",
+      "daysAgo": 80
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b13",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background. Calm in the mornings, great place to get through readings.",
+      "daysAgo": 50
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b01",
+      "rating": 5,
+      "text": "Calm in the mornings, great place to get through readings.",
+      "daysAgo": 110
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 5,
+      "text": "Very cheap, great for a student budget. Plenty of outlets near the tables, which is a lifesaver.",
+      "daysAgo": 44
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 4,
+      "text": "Quiet enough to focus, with soft music in the background. There are sockets at almost every table.",
+      "daysAgo": 106
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 3,
+      "text": "Pleasant, though finding a free table in the evening is hard.",
+      "daysAgo": 112
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b07",
+      "rating": 4,
+      "text": "Staff are friendly and the coffee is strong. My go-to before exams. Quiet enough to focus, with soft music in the background.",
+      "daysAgo": 88
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000039",
+      "userId": "00000000-0000-4000-8000-000000000b04",
+      "rating": 4,
+      "text": "Very cheap, great for a student budget.",
+      "daysAgo": 98
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000040",
+      "userId": "00000000-0000-4000-8000-000000000b16",
+      "rating": 4,
+      "text": "Reliable Wi-Fi, never dropped once.",
+      "daysAgo": 103
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000040",
+      "userId": "00000000-0000-4000-8000-000000000b02",
+      "rating": 1,
+      "text": "Waited ages for my order and the place was packed.",
+      "daysAgo": 36
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000040",
+      "userId": "00000000-0000-4000-8000-000000000b11",
+      "rating": 3,
+      "text": null,
+      "daysAgo": 40
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000040",
+      "userId": "00000000-0000-4000-8000-000000000b10",
+      "rating": 4,
+      "text": "Very cheap, great for a student budget.",
+      "daysAgo": 14
+    },
+    {
+      "venueId": "6f1c2a10-0000-4000-8000-000000000040",
+      "userId": "00000000-0000-4000-8000-000000000b03",
+      "rating": 4,
+      "text": "Comfortable chairs and good lighting, rare for a café. Love the atmosphere here. Studied for finals here all week.",
+      "daysAgo": 106
+    }
+  ]
+}
