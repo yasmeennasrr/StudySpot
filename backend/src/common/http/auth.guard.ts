@@ -50,6 +50,36 @@ export class AuthGuard implements CanActivate {
   }
 }
 
+/**
+ * For public routes that show a little more to a signed-in user, such as the heart
+ * on venue details (FR-026). Never refuses: with a valid token it sets the user,
+ * without one (or with an expired or bad one) the request goes on as a visitor.
+ * Read the user with @OptionalUser().
+ */
+@Injectable()
+export class OptionalAuthGuard implements CanActivate {
+  constructor(@Inject(AUTH) private readonly auth: IAuth) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<AuthedRequest>();
+    const header = req.headers.authorization;
+    if (header?.startsWith('Bearer ')) {
+      try {
+        req.user = await this.auth.verifyAccessToken(header.slice('Bearer '.length).trim());
+      } catch {
+        req.user = undefined;
+      }
+    }
+    return true;
+  }
+}
+
+/** The signed-in user or undefined, in a route guarded by OptionalAuthGuard. */
+export const OptionalUser = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): AuthUser | undefined =>
+    ctx.switchToHttp().getRequest<AuthedRequest>().user,
+);
+
 /** The signed-in user, in a route guarded by AuthGuard: `me(@CurrentUser() user: AuthUser)`. */
 export const CurrentUser = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AuthUser => {

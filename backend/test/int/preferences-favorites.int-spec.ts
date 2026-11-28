@@ -194,6 +194,27 @@ describe('Preferences and favorites on a real database (integration)', () => {
     }
   });
 
+  it('TC-M5-17 venue details say whether the signed-in caller saved the place; visitors get null (FR-026)', async () => {
+    const heart = async (auth?: string) => {
+      const req = api().get(`/api/v1/venues/${ZAMALEK}`);
+      const res = await (auth ? req.set('Authorization', auth) : req);
+      expect(res.status).toBe(200);
+      return res.body.isFavorite;
+    };
+    await api().delete(`/api/v1/me/favorites/${ZAMALEK}`).set('Authorization', DEV);
+    expect(await heart(DEV)).toBe(false);
+
+    await api().put(`/api/v1/me/favorites/${ZAMALEK}`).set('Authorization', DEV);
+    expect(await heart(DEV)).toBe(true);
+
+    // Still a public page: no token, or an expired or bad one, is a visitor, not a 401.
+    expect(await heart()).toBeNull();
+    expect(await heart('Bearer not-a-real-token')).toBeNull();
+
+    await api().delete(`/api/v1/me/favorites/${ZAMALEK}`).set('Authorization', DEV);
+    expect(await heart(DEV)).toBe(false);
+  });
+
   it('TC-M1-55 deleting a venue removes it from favorites (ON DELETE CASCADE)', async () => {
     await api().put(`/api/v1/me/favorites/${MAADI}`).set('Authorization', DEV);
     await db.query(`DELETE FROM venues WHERE id = $1`, [MAADI]);
