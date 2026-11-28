@@ -4,11 +4,11 @@
 
 ## Summary
 
-**329** test cases: **325** pass, **2** fail, **2** not run yet. They cover **160** requirement IDs.
+**330** test cases: **326** pass, **2** fail, **2** not run yet. They cover **160** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 96 | 95 | 1 | 0 | 96 |
+| M1 | 97 | 96 | 1 | 0 | 97 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 101 |
+| Integration | 102 |
 | Performance | 3 |
 | System | 2 |
 | System (manual) | 1 |
@@ -85,11 +85,11 @@
 | FR-005 | TC-M2-15, TC-M2-16, TC-M2-17, TC-M2-18, TC-M2-19, TC-M2-20, TC-M2-21, TC-M2-22, TC-M2-23, TC-M2-24, TC-M2-25 | Unit, Integration, Widget | ✅ all pass |
 | FR-006 | TC-M1-56, TC-M5-15, TC-M6-06, TC-M6-46, TC-M6-50 | Integration, Unit, Widget | ✅ all pass |
 | FR-007 | TC-M2-59, TC-M4-23, TC-M5-15, TC-M6-34, TC-M6-50 | Widget, Unit (app), Unit, Integration | ✅ all pass |
-| FR-009 | TC-M3-27, TC-M3-28, TC-M3-29, TC-M3-30, TC-M3-31, TC-M3-36, TC-M3-37, TC-M3-38, TC-M3-39, TC-M3-40, TC-M3-02, TC-M3-03, TC-M3-04, TC-M1-56, TC-M6-06, TC-M1-93 | Integration, Unit, Unit (app) | ✅ all pass |
+| FR-009 | TC-M3-27, TC-M3-28, TC-M3-29, TC-M3-30, TC-M3-31, TC-M3-36, TC-M3-37, TC-M3-38, TC-M3-39, TC-M3-40, TC-M3-02, TC-M3-03, TC-M3-04, TC-M1-56, TC-M6-06, TC-M1-93, TC-M1-97 | Integration, Unit, Unit (app) | ✅ all pass |
 | FR-010 | TC-M3-37, TC-M3-01, TC-M3-02, TC-M3-03, TC-M3-04, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M2-69, TC-M6-06 | Integration, Unit | ✅ all pass |
 | FR-011 | TC-M1-31, TC-M1-34, TC-M1-35, TC-M1-36, TC-M3-32, TC-M3-33, TC-M3-34, TC-M3-35, TC-M3-36, TC-M5-12, TC-M6-06 | Integration, Unit | ✅ all pass |
-| FR-012 | TC-M3-01, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M6-04, TC-M6-06, TC-M1-93, TC-M1-96, TC-M6-54, TC-M6-57, TC-M6-58 | Integration, Unit, Unit (app), Widget, System | ⏳ 1 not run |
-| FR-013 | TC-M3-13, TC-M3-14, TC-M3-15, TC-M3-16, TC-M3-17, TC-M3-18, TC-M3-19, TC-M3-20, TC-M3-21, TC-M3-22, TC-M3-23, TC-M3-24, TC-M3-25, TC-M3-26, TC-M1-57, TC-M6-07, TC-M6-08, TC-M1-93 | Integration, Unit, Unit (app) | ✅ all pass |
+| FR-012 | TC-M3-01, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M6-04, TC-M6-06, TC-M1-93, TC-M1-96, TC-M1-97, TC-M6-54, TC-M6-57, TC-M6-58 | Integration, Unit, Unit (app), Widget, System | ⏳ 1 not run |
+| FR-013 | TC-M3-13, TC-M3-14, TC-M3-15, TC-M3-16, TC-M3-17, TC-M3-18, TC-M3-19, TC-M3-20, TC-M3-21, TC-M3-22, TC-M3-23, TC-M3-24, TC-M3-25, TC-M3-26, TC-M1-57, TC-M6-07, TC-M6-08, TC-M1-93, TC-M1-97 | Integration, Unit, Unit (app) | ✅ all pass |
 | FR-014 | TC-M6-12, TC-M6-51 | Widget, System | ⏳ 1 not run |
 | FR-015 | TC-M6-11, TC-M6-12 | Unit, Widget | ✅ all pass |
 | FR-016 | TC-M2-62, TC-M4-14, TC-M6-05, TC-M6-10, TC-M1-96, TC-M6-52, TC-M6-53, TC-M6-54, TC-M6-55, TC-M6-56, TC-M6-57, TC-M6-58 | Widget, Integration, Unit, System | ⏳ 1 not run |
@@ -483,6 +483,7 @@
 | TC-M1-94 | AI-028, AI-019, PERF-003 | Boundary value analysis (last tool round) | Unit | pass | `backend/test/unit/studymatch.service.spec.ts` |
 | TC-M1-95 | AI-001, AI-028 | Inspection | Unit | pass | `backend/test/unit/gemini-llm.adapter.spec.ts` |
 | TC-M1-96 | FR-012, FR-016, FR-026, DATA-007 | Inspection and equivalence partitioning | Unit | pass | `backend/test/unit/seed-reviews.spec.ts` |
+| TC-M1-97 | FR-009, FR-012, FR-013 | Boundary value analysis (more places than one search page) | Integration | pass | `backend/test/int/venues-browse.int-spec.ts` |
 | TC-M6-13 | RWD-002, CON-004 | Equivalence partitioning (answers per category) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-14 | RWD-016 | Boundary value analysis | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-15 | SEC-012 | Equivalence partitioning + boundary (all-0 and all-1 bits) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |

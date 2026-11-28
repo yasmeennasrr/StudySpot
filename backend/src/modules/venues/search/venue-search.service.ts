@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AdapterUnavailableError, AppError } from '../../../common/errors/app-error';
 import {
+  BROWSE_MAX_RESULTS,
   CONDITIONS,
   CLOCK,
   CONFIG,
@@ -67,7 +68,8 @@ export class VenueSearchService {
       params.filters?.maxDistanceMeters ?? maximumRadius,
     );
     const maximumResults = await this.config.get('search.maxResults');
-    const limit = Math.min(params.limit ?? maximumResults, maximumResults, 30);
+    const cap = params.browseAll ? BROWSE_MAX_RESULTS : Math.min(maximumResults, 30);
+    const limit = Math.min(params.limit ?? cap, cap);
     const text = (params.q ?? (degraded ? params.area : undefined))?.trim().toLowerCase();
 
     const query = this.venues.createQueryBuilder('venue').where('venue.active = :active', {

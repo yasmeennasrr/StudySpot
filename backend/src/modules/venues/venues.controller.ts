@@ -53,7 +53,11 @@ export class VenuesController {
         'maxDistance needs a location. Use /venues/nearby, or remove maxDistance to see all venues.',
       );
     }
-    return this.venues.search({ filters: toFilterCriteria(query), limit: query.limit });
+    return this.venues.search({
+      filters: toFilterCriteria(query),
+      limit: query.limit,
+      browseAll: true,
+    });
   }
 
   @Get('search')
