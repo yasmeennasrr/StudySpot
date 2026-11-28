@@ -79,15 +79,34 @@ describe('Browse all venues on a real database (integration)', () => {
     ]);
   });
 
-  it('TC-M1-58 limit boundaries 0 / 1 / 30 / 31, and maxDistance without a location', async () => {
+  it('TC-M1-58 limit boundaries 0 / 1 / 100 / 101, and maxDistance without a location', async () => {
     expect((await api().get('/api/v1/venues?limit=0')).status).toBe(400);
     const one = await api().get('/api/v1/venues?limit=1');
     expect(one.status).toBe(200);
     expect(one.body.items).toHaveLength(1);
-    expect((await api().get('/api/v1/venues?limit=30')).status).toBe(200);
-    expect((await api().get('/api/v1/venues?limit=31')).status).toBe(400);
+    expect((await api().get('/api/v1/venues?limit=100')).status).toBe(200);
+    expect((await api().get('/api/v1/venues?limit=101')).status).toBe(400);
     const dist = await api().get('/api/v1/venues?maxDistance=1000');
     expect(dist.status).toBe(400);
     expect(dist.body.code).toBe('INVALID_INPUT');
+  });
+
+  it('TC-M1-97 with more than 30 places, All places lists every one; nearby search still stops at 30', async () => {
+    const db = app.get(DataSource);
+    for (let i = 1; i <= 36; i++) {
+      await db.query(
+        `INSERT INTO venues (name, location, active)
+         VALUES ($1, ST_SetSRID(ST_MakePoint(31.2357, 30.0444), 4326)::geography, true)`,
+        [`Extra Place ${String(i).padStart(2, '0')}`],
+      );
+    }
+    const all = await api().get('/api/v1/venues');
+    expect(all.status).toBe(200);
+    expect(all.body.items).toHaveLength(39); // 3 active + 36; the inactive one stays hidden
+    const near = await api().get('/api/v1/venues/nearby?lat=30.0444&lng=31.2357');
+    expect(near.body.items).toHaveLength(30);
+    expect((await api().get('/api/v1/venues/nearby?lat=30.0444&lng=31.2357&limit=31')).status).toBe(
+      400,
+    );
   });
 });

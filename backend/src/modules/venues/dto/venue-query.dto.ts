@@ -68,7 +68,7 @@ export class SearchVenuesQueryDto extends FilterFieldsDto {
 
 /** GET /venues: every active venue, A to Z, with the same filters (no location needed). */
 export class BrowseVenuesQueryDto extends FilterFieldsDto {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(30) limit?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
 }
 
 /** GET /venues/nearby: location is required (FR-010, FR-012). */

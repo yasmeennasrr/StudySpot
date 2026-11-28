@@ -27,7 +27,15 @@ export interface SearchParams {
   radiusMeters?: number;
   filters?: FilterCriteria;
   limit?: number;
+  /**
+   * GET /venues ("All places"): every active venue, so the cap is BROWSE_MAX_RESULTS
+   * instead of search.maxResults (30), which still applies to name, area and nearby search.
+   */
+  browseAll?: boolean;
 }
+
+/** Most venues GET /venues returns: enough for the whole demo catalogue in one list. */
+export const BROWSE_MAX_RESULTS = 100;
 
 export interface SearchResult {
   /** The point distances were measured from, if any. */
