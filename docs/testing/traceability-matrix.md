@@ -4,7 +4,7 @@
 
 ## Summary
 
-**326** test cases: **321** pass, **2** fail, **3** not run yet. They cover **160** requirement IDs.
+**328** test cases: **323** pass, **2** fail, **3** not run yet. They cover **160** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -12,18 +12,18 @@
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
-| M5 | 15 | 15 | 0 | 0 | 15 |
+| M5 | 17 | 17 | 0 | 0 | 17 |
 | M6 | 58 | 56 | 0 | 2 | 56 |
 | Yasmeen | 10 | 10 | 0 | 0 | 10 |
 
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 100 |
+| Integration | 101 |
 | Performance | 3 |
 | System | 2 |
 | System (manual) | 1 |
-| Unit | 187 |
+| Unit | 188 |
 | Unit (app) | 9 |
 | Widget | 14 |
 
@@ -102,8 +102,8 @@
 | FR-023 | TC-M1-48, TC-M5-13 | Integration, Unit | ✅ all pass |
 | FR-024 | TC-M1-48, TC-M5-13 | Integration, Unit | ✅ all pass |
 | FR-025 | TC-M4-16, TC-M4-17, TC-M4-18, TC-M4-22 | Unit, Integration, Unit (app) | ✅ all pass |
-| FR-026 | TC-M1-45, TC-M1-50, TC-M1-52, TC-M5-14, TC-M6-11 | Unit, Integration | ✅ all pass |
-| FR-027 | TC-M1-46, TC-M1-47, TC-M1-50, TC-M1-51, TC-M5-14 | Unit, Integration | ✅ all pass |
+| FR-026 | TC-M1-45, TC-M1-50, TC-M1-52, TC-M5-14, TC-M5-16, TC-M5-17, TC-M6-11 | Unit, Integration | ✅ all pass |
+| FR-027 | TC-M1-46, TC-M1-47, TC-M1-50, TC-M1-51, TC-M5-14, TC-M5-16 | Unit, Integration | ✅ all pass |
 | FR-029 | TC-M4-14, TC-M4-15, TC-M4-20, TC-M4-21 | Integration | ✅ all pass |
 | FR-034 | TC-M4-17, TC-M4-19, TC-M4-23 | Unit, Integration, Unit (app) | ✅ all pass |
 | FR-035 | TC-M1-59, TC-M1-61, TC-M1-63, TC-M1-64, TC-M1-65, TC-M1-66, TC-M1-73, TC-M1-75 | Unit, Integration | ✅ all pass |
@@ -168,7 +168,7 @@
 | SEC-001 | TC-M1-54, TC-M2-06, TC-M2-09, TC-M2-11, TC-M2-13, TC-M2-14, TC-M2-20, TC-M2-52, TC-M6-34 | Integration, Unit | ✅ all pass |
 | SEC-002 | TC-M2-01, TC-M2-02, TC-M2-05, TC-M2-16, TC-M2-18, TC-M2-20, TC-M4-24, TC-M1-69 | Unit, Integration | ✅ all pass |
 | SEC-003 | TC-M1-06, TC-M1-16, TC-M2-26, TC-M2-34 | Unit, API layer | ✅ all pass |
-| SEC-004 | TC-M1-46, TC-M1-53, TC-M4-18, TC-M6-28 | Unit, Integration | ✅ all pass |
+| SEC-004 | TC-M1-46, TC-M1-53, TC-M4-18, TC-M5-17, TC-M6-28 | Unit, Integration | ✅ all pass |
 | SEC-005 | TC-M1-77 | Unit | ✅ all pass |
 | SEC-007 | TC-M1-02, TC-M1-09, TC-M1-10, TC-M1-15, TC-M1-49, TC-M1-52, TC-M2-22, TC-M2-37, TC-M2-45, TC-M2-52, TC-M2-57, TC-M2-66, TC-M2-68, TC-M4-16, TC-M4-32, TC-M1-58, TC-M5-02, TC-M5-03, TC-M5-04, TC-M5-05, TC-M1-68, TC-M1-83 | Unit, API layer, Integration | ✅ all pass |
 | SEC-009 | TC-M2-10, TC-M2-11, TC-M2-19, TC-M2-24, TC-M4-26, TC-M5-10 | Unit, Integration | ✅ all pass |
@@ -431,6 +431,8 @@
 | TC-M5-13 | FR-022..FR-024 | State transition | Unit | pass | `app/test/features/preferences/preferences_view_model_test.dart` |
 | TC-M5-14 | FR-026, FR-027, USE-008 | State transition + error guessing | Unit | pass | `app/test/features/favorites/favorites_view_model_test.dart` |
 | TC-M5-15 | FR-006, FR-007, PRIV-011 | Decision table | Unit | pass | `app/test/core/router_test.dart` |
+| TC-M5-16 | FR-026, FR-027 | State transition | Unit | pass | `app/test/features/favorites/favorites_view_model_test.dart` |
+| TC-M5-17 | FR-026, SEC-004 | Equivalence partitioning | Integration | pass | `backend/test/int/preferences-favorites.int-spec.ts` |
 | TC-M6-01 | FR-020, FR-021, USE-003 | Equivalence partitioning (one class per status) | Unit | pass | `app/test/core/format_test.dart` |
 | TC-M6-02 | FR-020, RT-005 | Boundary value analysis | Unit | pass | `app/test/core/format_test.dart` |
 | TC-M6-03 | USE-004, RT-012 | Decision table | Unit | pass | `app/test/core/format_test.dart` |

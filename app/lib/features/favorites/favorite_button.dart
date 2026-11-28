@@ -20,9 +20,10 @@ class FavoriteButton extends StatelessWidget {
     final services = AppScope.of(context);
     return ViewModelBuilder<FavoriteToggleViewModel>(
       create: (context) => FavoriteToggleViewModel(
-        FavoritesRepository(services.api),
+        FavoritesRepository(services.api, sync: services.favorites),
         venueId: venueId,
         initial: initial,
+        sync: services.favorites,
       ),
       builder: (context, vm) => IconButton(
         tooltip: vm.isFavorite ? 'Remove from favorites' : 'Save as favorite',

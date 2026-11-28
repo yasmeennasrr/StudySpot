@@ -16,8 +16,13 @@ class FavoritesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<FavoritesViewModel>(
-      create: (context) =>
-          FavoritesViewModel(FavoritesRepository(AppScope.of(context).api)),
+      create: (context) {
+        final services = AppScope.of(context);
+        return FavoritesViewModel(
+          FavoritesRepository(services.api, sync: services.favorites),
+          sync: services.favorites,
+        );
+      },
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(

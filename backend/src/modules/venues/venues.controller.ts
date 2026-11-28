@@ -12,7 +12,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AppError } from '../../common/errors/app-error';
-import { AuthGuard, CurrentUser } from '../../common/http/auth.guard';
+import {
+  AuthGuard,
+  CurrentUser,
+  OptionalAuthGuard,
+  OptionalUser,
+} from '../../common/http/auth.guard';
 import {
   FAVORITES,
   PREFERENCES,
@@ -79,9 +84,14 @@ export class VenuesController {
     });
   }
 
+  /** Public. A signed-in caller also gets isFavorite (FR-026); a visitor gets null. */
   @Get(':venueId')
-  details(@Param('venueId', new ParseUUIDPipe()) venueId: string): Promise<VenueDetails> {
-    return this.venues.getDetails(venueId);
+  @UseGuards(OptionalAuthGuard)
+  details(
+    @Param('venueId', new ParseUUIDPipe()) venueId: string,
+    @OptionalUser() user?: AuthUser,
+  ): Promise<VenueDetails> {
+    return this.venues.getDetails(venueId, user?.id);
   }
 }
 

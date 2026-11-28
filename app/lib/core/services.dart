@@ -6,6 +6,7 @@ import 'auth/session.dart';
 import 'auth/token_store.dart';
 import 'location/location_service.dart';
 import 'notifications/push_service.dart';
+import 'state/favorites_sync.dart';
 import 'storage/local_flags.dart';
 
 /// The app's shared objects, created once in main.dart. Tests build their own
@@ -31,6 +32,9 @@ class AppServices {
   /// Microphone for noise samples (PB-19). Tests pass a FakeNoiseRecorder.
   final NoiseRecorder noise;
   final Session session;
+
+  /// Saved places changed somewhere in the app (heart button, Saved tab).
+  final FavoritesSync favorites = FavoritesSync();
 
   /// Whether the app downloads pictures from the internet: map tiles and place
   /// photos. Tests turn this off, since they have no network; the map pins and

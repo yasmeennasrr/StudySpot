@@ -275,7 +275,10 @@ paths:
       tags: [venues]
       summary: Venue details; static and dynamic groups kept separate (FR-016 to FR-021)
       operationId: getVenue
-      security: []
+      description: |
+        Public. When the caller sends a valid bearer token, isFavorite says whether the place is
+        in their favorites (FR-026); without one (or with an expired one) it is null.
+      security: [{}, { bearerAuth: [] }]
       parameters:
         - { $ref: '#/components/parameters/VenueId' }
       responses:
