@@ -4,11 +4,11 @@
 
 ## Summary
 
-**352** test cases: **341** pass, **2** fail, **9** not run yet. They cover **177** requirement IDs.
+**353** test cases: **342** pass, **2** fail, **9** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 97 | 96 | 1 | 0 | 97 |
+| M1 | 98 | 97 | 1 | 0 | 98 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 115 |
+| Integration | 116 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
@@ -91,7 +91,7 @@
 | FR-009 | TC-M3-27, TC-M3-28, TC-M3-29, TC-M3-30, TC-M3-31, TC-M3-36, TC-M3-37, TC-M3-38, TC-M3-39, TC-M3-40, TC-M3-02, TC-M3-03, TC-M3-04, TC-M1-56, TC-M6-06, TC-M1-93, TC-M1-97 | Integration, Unit, Unit (app) | ✅ all pass |
 | FR-010 | TC-M3-37, TC-M3-01, TC-M3-02, TC-M3-03, TC-M3-04, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M2-69, TC-M6-06 | Integration, Unit | ✅ all pass |
 | FR-011 | TC-M1-31, TC-M1-34, TC-M1-35, TC-M1-36, TC-M3-32, TC-M3-33, TC-M3-34, TC-M3-35, TC-M3-36, TC-M5-12, TC-M6-06 | Integration, Unit | ✅ all pass |
-| FR-012 | TC-M3-01, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M6-04, TC-M6-06, TC-M1-93, TC-M1-96, TC-M1-97, TC-M6-54, TC-M6-57, TC-M6-58 | Integration, Unit, Unit (app), Widget, System | ⏳ 1 not run |
+| FR-012 | TC-M3-01, TC-M3-05, TC-M3-06, TC-M3-07, TC-M3-08, TC-M3-09, TC-M3-10, TC-M3-11, TC-M3-12, TC-M6-04, TC-M6-06, TC-M1-93, TC-M1-96, TC-M1-97, TC-M1-98, TC-M6-54, TC-M6-57, TC-M6-58 | Integration, Unit, Unit (app), Widget, System | ⏳ 1 not run |
 | FR-013 | TC-M3-13, TC-M3-14, TC-M3-15, TC-M3-16, TC-M3-17, TC-M3-18, TC-M3-19, TC-M3-20, TC-M3-21, TC-M3-22, TC-M3-23, TC-M3-24, TC-M3-25, TC-M3-26, TC-M1-57, TC-M6-07, TC-M6-08, TC-M1-93, TC-M1-97 | Integration, Unit, Unit (app) | ✅ all pass |
 | FR-014 | TC-M6-12, TC-M6-51 | Widget, System | ⏳ 1 not run |
 | FR-015 | TC-M6-11, TC-M6-12 | Unit, Widget | ✅ all pass |
@@ -105,9 +105,9 @@
 | FR-023 | TC-M1-48, TC-M5-13 | Integration, Unit | ✅ all pass |
 | FR-024 | TC-M1-48, TC-M5-13 | Integration, Unit | ✅ all pass |
 | FR-025 | TC-M4-16, TC-M4-17, TC-M4-18, TC-M4-22 | Unit, Integration, Unit (app) | ✅ all pass |
-| FR-026 | TC-M1-45, TC-M1-50, TC-M1-52, TC-M5-14, TC-M5-16, TC-M5-17, TC-M6-11, TC-M1-96 | Unit, Integration | ✅ all pass |
+| FR-026 | TC-M1-45, TC-M1-50, TC-M1-52, TC-M5-14, TC-M5-16, TC-M5-17, TC-M6-11, TC-M1-96, TC-M1-98 | Unit, Integration | ✅ all pass |
 | FR-027 | TC-M1-46, TC-M1-47, TC-M1-50, TC-M1-51, TC-M5-14, TC-M5-16 | Unit, Integration | ✅ all pass |
-| FR-029 | TC-M4-14, TC-M4-15, TC-M4-20, TC-M4-21 | Integration | ✅ all pass |
+| FR-029 | TC-M4-14, TC-M4-15, TC-M4-20, TC-M4-21, TC-M1-98 | Integration | ✅ all pass |
 | FR-034 | TC-M4-17, TC-M4-19, TC-M4-23 | Unit, Integration, Unit (app) | ✅ all pass |
 | FR-035 | TC-M1-59, TC-M1-61, TC-M1-63, TC-M1-64, TC-M1-65, TC-M1-66, TC-M1-73, TC-M1-75 | Unit, Integration | ✅ all pass |
 | FR-036 | TC-M4-24, TC-M4-26 | Unit, Integration | ✅ all pass |
@@ -501,6 +501,7 @@
 | TC-M1-95 | AI-001, AI-028 | Inspection | Unit | pass | `backend/test/unit/gemini-llm.adapter.spec.ts` |
 | TC-M1-96 | FR-012, FR-016, FR-026, DATA-007 | Inspection and equivalence partitioning | Unit | pass | `backend/test/unit/seed-reviews.spec.ts` |
 | TC-M1-97 | FR-009, FR-012, FR-013 | Boundary value analysis (more places than one search page) | Integration | pass | `backend/test/int/venues-browse.int-spec.ts` |
+| TC-M1-98 | FR-012, FR-026, FR-029 | Use-case based | Integration | pass | `backend/test/int/reviews-moderation.int-spec.ts` |
 | TC-M6-13 | RWD-002, CON-004 | Equivalence partitioning (answers per category) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-14 | RWD-016 | Boundary value analysis | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-15 | SEC-012 | Equivalence partitioning + boundary (all-0 and all-1 bits) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |

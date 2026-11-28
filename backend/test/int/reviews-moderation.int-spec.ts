@@ -136,6 +136,12 @@ describe('Reviews and moderation on a real database (integration)', () => {
 
     const details = await api().get(`/api/v1/venues/${CAFE}`).expect(200);
     expect(details.body).toMatchObject({ averageRating: 4.5, reviewCount: 2 });
+    // TC-M1-98: the list cards show the same rating as the place page.
+    const listed = await api().get('/api/v1/venues').expect(200);
+    expect(listed.body.items.find((v: { id: string }) => v.id === CAFE)).toMatchObject({
+      averageRating: 4.5,
+      reviewCount: 2,
+    });
     expect(details.body.reviews[0]).toMatchObject({ rating: 4, authorDisplayName: 'Alice' });
 
     const mine = await api()
@@ -209,6 +215,12 @@ describe('Reviews and moderation on a real database (integration)', () => {
 
     const details = await api().get(`/api/v1/venues/${CAFE}`).expect(200);
     expect(details.body).toMatchObject({ averageRating: 5, reviewCount: 1 });
+    // TC-M1-98: a removed review no longer counts in the list either.
+    const listed = await api().get('/api/v1/venues').expect(200);
+    expect(listed.body.items.find((v: { id: string }) => v.id === CAFE)).toMatchObject({
+      averageRating: 5,
+      reviewCount: 1,
+    });
     const empty = await api().get('/api/v1/staff/moderation/reviews').set('Authorization', auth);
     expect(empty.body).toEqual([]);
     // The author sees that a moderator hid it, and a removed review cannot be reported.
