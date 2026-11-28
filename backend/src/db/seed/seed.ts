@@ -12,6 +12,9 @@
  *   venues.json   M3's fictional demo cafés. Falls back to venues.sample.json.
  *   offers.json   demo coupon offers (PB-25), upserted by id. Offers of a venue that is
  *                 not in the venue file are skipped.
+ *   reviews.json  demo reviewers and their reviews (M1), so places have ratings and
+ *                 comments in the demo. Reviewers are made-up @studyspot.test accounts
+ *                 that cannot sign in. Upserted, so running the seed again updates them.
  *   records.json  optional synthetic history (90 days of survey inputs), written by M4
  *                 with `npm run seed:records`, so the details screen shows current,
  *                 hours-ago, historical and unavailable values. Its times are moved
@@ -21,7 +24,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { In, IsNull } from 'typeorm';
 import dataSource from '../data-source';
-import { CouponOfferEntity, DynamicRecordEntity, UserEntity, VenueEntity } from '../entities';
+import {
+  CouponOfferEntity,
+  DynamicRecordEntity,
+  ReviewEntity,
+  UserEntity,
+  VenueEntity,
+} from '../entities';
 
 export interface SeedVenue {
   id: string;
@@ -57,6 +66,63 @@ export function validateOffer(o: SeedOffer, index: number): string[] {
     problems.push(`${where}: reward is required, at most 120 characters`);
   if (!Number.isInteger(o.pointCost) || o.pointCost <= 0)
     problems.push(`${where}: pointCost must be a whole number above 0`);
+  return problems;
+}
+
+export interface SeedReviewer {
+  id: string;
+  email: string;
+  displayName: string;
+}
+
+export interface SeedReview {
+  venueId: string;
+  userId: string;
+  rating: number;
+  text: string | null;
+  /** How long before the time of seeding the review was written. */
+  daysAgo: number;
+}
+
+/** reviews.json: demo reviewers and their reviews. */
+export interface SeedReviewsFile {
+  users: SeedReviewer[];
+  reviews: SeedReview[];
+}
+
+/**
+ * Demo reviewers' password hash: bcrypt of a random secret that was thrown away,
+ * so nobody can sign in as them (also not on Supabase).
+ */
+export const REVIEWER_PASSWORD_HASH =
+  '$2b$10$8E9zD08UFR4dguEZBVH9UOI2dZv5XNHvZ7bu2eC/2WgKm47KY04r6';
+
+/** Problems in reviews.json, checked against the venue file before anything is written. */
+export function validateReviews(file: SeedReviewsFile, venueIds: Set<string>): string[] {
+  const problems: string[] = [];
+  const users = new Set<string>();
+  for (const [i, u] of file.users.entries()) {
+    if (!/^[0-9a-f-]{36}$/i.test(u.id ?? '')) problems.push(`users[${i}]: id must be a UUID`);
+    if (!/@studyspot\.test$/.test(u.email ?? ''))
+      problems.push(`users[${i}]: e-mail must end in @studyspot.test`);
+    if (!u.displayName) problems.push(`users[${i}]: displayName is required`);
+    users.add(u.id);
+  }
+  const pairs = new Set<string>();
+  for (const [i, r] of file.reviews.entries()) {
+    const where = `reviews[${i}]`;
+    if (!venueIds.has(r.venueId)) problems.push(`${where}: venueId is not in the venue file`);
+    if (!users.has(r.userId)) problems.push(`${where}: userId is not one of the reviewers`);
+    if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5)
+      problems.push(`${where}: rating must be a whole number from 1 to 5`);
+    if (r.text != null && (r.text.length === 0 || r.text.length > 1000))
+      problems.push(`${where}: text must be 1 to 1000 characters, or null`);
+    if (!Number.isInteger(r.daysAgo) || r.daysAgo < 0)
+      problems.push(`${where}: daysAgo must be a whole number of 0 or more`);
+    const pair = `${r.venueId}/${r.userId}`;
+    if (pairs.has(pair)) problems.push(`${where}: one review per reviewer per place`);
+    pairs.add(pair);
+  }
   return problems;
 }
 
@@ -164,7 +230,12 @@ async function main(): Promise<void> {
     readJson<SeedVenue[]>('venues.json') ?? readJson<SeedVenue[]>('venues.sample.json');
   if (!venues) throw new Error(`No seed/venues.json or seed/venues.sample.json in ${SEED_DIR}`);
   const offers = readJson<SeedOffer[]>('offers.json') ?? [];
-  const problems = [...venues.flatMap(validateVenue), ...offers.flatMap(validateOffer)];
+  const reviewFile = readJson<SeedReviewsFile>('reviews.json');
+  const problems = [
+    ...venues.flatMap(validateVenue),
+    ...offers.flatMap(validateOffer),
+    ...(reviewFile ? validateReviews(reviewFile, new Set(venues.map((v) => v.id))) : []),
+  ];
   if (problems.length) throw new Error('Seed data has problems:\n' + problems.join('\n'));
 
   await dataSource.initialize();
@@ -212,6 +283,46 @@ async function main(): Promise<void> {
       for (const o of seededOffers) {
         await tx.getRepository(CouponOfferEntity).save({ ...o, active: true });
       }
+      let reviewCount = 0;
+      if (reviewFile) {
+        await tx
+          .getRepository(UserEntity)
+          .createQueryBuilder()
+          .insert()
+          .values(
+            reviewFile.users.map((u) => ({
+              ...u,
+              passwordHash: REVIEWER_PASSWORD_HASH,
+              termsAcceptedAt: new Date(),
+              role: 'user' as const,
+            })),
+          )
+          .orIgnore()
+          .execute();
+        const now = Date.now();
+        const rows = reviewFile.reviews.map((r) => {
+          const at = new Date(now - r.daysAgo * DAY_MS);
+          return {
+            venueId: r.venueId,
+            userId: r.userId,
+            rating: r.rating,
+            text: r.text,
+            removedAt: null,
+            createdAt: at,
+            updatedAt: at,
+          };
+        });
+        for (let i = 0; i < rows.length; i += 500) {
+          await tx
+            .getRepository(ReviewEntity)
+            .createQueryBuilder()
+            .insert()
+            .values(rows.slice(i, i + 500))
+            .orUpdate(['rating', 'text', 'created_at', 'updated_at'], ['venue_id', 'user_id'])
+            .execute();
+        }
+        reviewCount = rows.length;
+      }
       const file = readJson<SeedRecordsFile>('records.json');
       let records: SeedRecord[] | null = null;
       if (file) {
@@ -230,7 +341,7 @@ async function main(): Promise<void> {
         }
       }
       console.log(
-        `Seeded ${venues.length} venues, ${seededOffers.length} coupon offers${records ? ` and ${records.length} dynamic records` : ''}.`,
+        `Seeded ${venues.length} venues, ${seededOffers.length} coupon offers, ${reviewCount} reviews${records ? ` and ${records.length} dynamic records` : ''}.`,
       );
     });
   } finally {

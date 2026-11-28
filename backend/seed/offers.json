@@ -46,5 +46,41 @@
     "venueId": "6f1c2a10-0000-4000-8000-000000000008",
     "reward": "Buy one drink, get one free",
     "pointCost": 120
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000009",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000016",
+    "reward": "Free espresso with any pastry",
+    "pointCost": 25
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000010",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000019",
+    "reward": "20% off your second drink",
+    "pointCost": 35
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000011",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000020",
+    "reward": "Free karkadeh (hibiscus tea)",
+    "pointCost": 25
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000012",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000024",
+    "reward": "Free refill on filter coffee",
+    "pointCost": 30
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000013",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000028",
+    "reward": "Free cookie with a latte",
+    "pointCost": 20
+  },
+  {
+    "id": "c0a1b2c3-0000-4000-8000-000000000014",
+    "venueId": "6f1c2a10-0000-4000-8000-000000000036",
+    "reward": "10% off for study groups of 3+",
+    "pointCost": 45
   }
 ]
