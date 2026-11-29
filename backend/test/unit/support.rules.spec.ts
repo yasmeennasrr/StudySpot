@@ -34,8 +34,8 @@ describe('support rules', () => {
       expect(generateReference(() => Buffer.alloc(6))).toBe('SUP-222222');
     });
     it('maps the highest byte inside the alphabet', () => {
-      const ref = generateReference(() => Buffer.alloc(6, 255));
-      expect(ref).toBe(`SUP-${SUPPORT_REFERENCE_ALPHABET[255 % 31].repeat(6)}`);
+      // 255 % 31 = 7, the 8th alphabet character
+      expect(generateReference(() => Buffer.alloc(6, 255))).toBe('SUP-999999');
     });
     it('asks the generator for 6 bytes', () => {
       const sizes: number[] = [];
@@ -52,6 +52,15 @@ describe('support rules', () => {
       const a = newSupportToken();
       expect(a).toMatch(/^[A-Za-z0-9_-]{22}$/);
       expect(newSupportToken()).not.toBe(a);
+    });
+    it('newSupportToken encodes 16 injected bytes', () => {
+      const sizes: number[] = [];
+      const token = newSupportToken((n: number) => {
+        sizes.push(n);
+        return Buffer.alloc(n);
+      });
+      expect(sizes).toEqual([16]);
+      expect(token).toBe('AAAAAAAAAAAAAAAAAAAAAA');
     });
     it('hashSupportToken is sha256 hex', () => {
       expect(hashSupportToken('x')).toBe(createHash('sha256').update('x').digest('hex'));
@@ -118,10 +127,20 @@ describe('support rules', () => {
       expect(r.html).toContain('&lt;script&gt;');
       expect(r.html).not.toContain('<script>');
     });
+    it('escapes ampersands, quotes and line breaks in the message and the reply', () => {
+      const tricky = `a & "b" 'c'${String.fromCharCode(13, 10)}d`;
+      const expected = 'a &amp; &quot;b&quot; &#39;c&#39;<br>d';
+      const c = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: tricky, link });
+      expect(c.html).toContain(expected);
+      const r = replyEmail({ to: 'a@b.c', reference: 'SUP-ABC234', reply: tricky, link });
+      expect(r.html).toContain(expected);
+    });
     it('escapes quotes in the link attribute', () => {
       const m = confirmationEmail({ to: 'a@b.c', reference: 'R', message: 'm', link: 'https://x/"onclick="y' });
+      expect(m.html).toContain('href="https://x/&quot;onclick=&quot;y"');
       expect(m.html).not.toContain('"onclick="');
     });
+    // Guards the template wording only; it cannot know whether an account exists.
     it('does not say whether an account exists', () => {
       for (const m of [
         confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: 'm', link }),
