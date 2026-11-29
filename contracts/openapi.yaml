@@ -36,6 +36,14 @@ tags:
       Points and coupons. Owner M6 (backend and screens). PB-24 to PB-27, PB-38. UC-09, UC-13, UC-14.
       Points come from surveys (awarded by the backend after a survey is stored, never by a call
       from the app). Coupon codes are XXXX-XXXX; a coupon is issued -> active (5 minutes) -> expired.
+  - name: receipts
+    description: |
+      Receipt QR surveys. Owner M6 (backend and screens). PB-21, PB-22, PB-23, PB-35. UC-09, UC-16, UC-18.
+      A venue creates a one-time code with its API key and prints <PUBLIC_BASE_URL>/receipt/<token> as a
+      QR. The phone camera opens it; the app (signed in) calls POST /receipt-codes/{token}/scan, which binds
+      the code to that student and starts 10 minutes; one POST /receipt-codes/{token}/survey follows.
+      Failures carry details.reason: RECEIPT_INVALID, RECEIPT_EXPIRED, RECEIPT_USED, RECEIPT_CLAIMED,
+      RECEIPT_NOT_SCANNED, VENUE_UNAVAILABLE, RECEIPT_RATE_LIMITED.
   - name: staff
     description: |
       Staff API, used by the Staff Console at /console (owner M1; pages by their story owners).
@@ -183,13 +191,13 @@ paths:
       tags: [venues]
       summary: Browse every venue A to Z, with optional filters (no name, area or location needed)
       description: |
-        Lists active venues alphabetically, up to `limit` (default and max 100; search and nearby stay at 30). The FR-013 filters work the same
+        Lists active venues alphabetically, up to `limit` (max 30). The FR-013 filters work the same
         as in search, except `maxDistance`, which needs a location (use /venues/nearby for that).
         `origin` is null and `distanceMeters` is null on each item. No sign-in needed (FR-006).
       operationId: browseVenues
       security: []
       parameters:
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+        - { $ref: '#/components/parameters/Limit' }
         - { $ref: '#/components/parameters/Noise' }
         - { $ref: '#/components/parameters/Wifi' }
         - { $ref: '#/components/parameters/Crowd' }
@@ -275,10 +283,7 @@ paths:
       tags: [venues]
       summary: Venue details; static and dynamic groups kept separate (FR-016 to FR-021)
       operationId: getVenue
-      description: |
-        Public. When the caller sends a valid bearer token, isFavorite says whether the place is
-        in their favorites (FR-026); without one (or with an expired one) it is null.
-      security: [{}, { bearerAuth: [] }]
+      security: []
       parameters:
         - { $ref: '#/components/parameters/VenueId' }
       responses:
@@ -1108,6 +1113,151 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/CouponExpired' }
 
+  /venue/receipt-codes:
+    post:
+      tags: [receipts]
+      summary: Venue API - create one one-time receipt code (PB-21, UC-16, QR-001, QR-002, EIR-012)
+      description: |
+        For a till or the code generator page at /venue/. The venue comes from the API key, never from
+        the request. Tokens are 128 random bits (SEC-012). At most 10 codes per venue in a rolling minute
+        (SEC-013, RECEIPT_CODES_PER_MINUTE). An unscanned code expires after 24 hours (QR-009).
+      operationId: venueCreateReceiptCode
+      security: [{ venueApiKey: [] }]
+      responses:
+        '201':
+          description: The new code and the link to print as a QR code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedReceiptCode' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /receipt-codes/{token}/scan:
+    post:
+      tags: [receipts]
+      summary: Open a receipt code from its link; the first student to open it owns it (PB-22, QR-003..QR-006)
+      description: |
+        Binds the code to the signed-in student and starts the 10-minute window (QR-007). The same student
+        may call again (e.g. after signing in) and gets the same window. Another account gets 403
+        RECEIPT_CLAIMED. Counts as a check-in for the crowd estimate (RT-008). Student accounts only.
+      operationId: openReceiptCode
+      parameters:
+        - { $ref: '#/components/parameters/ReceiptToken' }
+      responses:
+        '200':
+          description: The code, now bound to this student
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptCode' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Expired (RECEIPT_EXPIRED) or already used by this student (RECEIPT_USED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+
+  /receipt-codes/{token}/survey:
+    post:
+      tags: [receipts]
+      summary: Send the receipt survey - once, by the owner, within 10 minutes (PB-23, QR-006..QR-013)
+      description: |
+        Same answers and validation as the in-app survey; any question may be skipped but not all.
+        Stored as a survey with source qr; Rewards awards the points with the daily cap (RWD-010).
+        Simultaneous sends store exactly one survey; the others get 409 RECEIPT_USED.
+      operationId: submitReceiptSurvey
+      parameters:
+        - { $ref: '#/components/parameters/ReceiptToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitSurveyRequest' }
+      responses:
+        '201':
+          description: Stored survey and reward result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoredSurvey' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Expired, already sent, or not opened yet (RECEIPT_EXPIRED, RECEIPT_USED, RECEIPT_NOT_SCANNED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+
+  /staff/venues:
+    get:
+      tags: [staff]
+      summary: Venues and their receipt-code API key status (PB-35, FR-043)
+      description: Administrators only. Never returns a key, only its prefix.
+      operationId: staffListVenueKeys
+      security: [{ staffToken: [] }]
+      responses:
+        '200':
+          description: Every venue, open ones first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VenueKeyStatus' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /staff/venues/{venueId}/api-key:
+    post:
+      tags: [staff]
+      summary: Register a venue and issue its API key; shown once (PB-35, FR-043, UC-18)
+      description: |
+        Administrators only. Only the SHA-256 hash and the first 12 characters are stored. A venue has one
+        active key: issuing a new one revokes the old one at once. Logged as venue_key.issued (prefix only).
+      operationId: staffIssueVenueKey
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/VenueId' }
+      responses:
+        '201':
+          description: The new key. Copy it now; it cannot be shown again.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IssuedVenueKey' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The venue is closed in StudySpot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+
+  /staff/venues/{venueId}/api-key/revoke:
+    post:
+      tags: [staff]
+      summary: Revoke the venue's API key at once (PB-35, SEC-011)
+      description: Administrators only. Safe to repeat. Codes already printed keep working. Logged as venue_key.revoked.
+      operationId: staffRevokeVenueKey
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/VenueId' }
+      responses:
+        '200':
+          description: How many keys were revoked (0 or 1)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revoked]
+                properties:
+                  revoked: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 security:
   - bearerAuth: []
 
@@ -1120,8 +1270,19 @@ components:
       type: http
       scheme: bearer
       description: Staff token from POST /staff/session (not an app access token)
+    venueApiKey:
+      type: apiKey
+      in: header
+      name: X-Venue-Api-Key
+      description: Venue API key (ssv_...) issued by an administrator (PB-35). Venue API only.
 
   parameters:
+    ReceiptToken:
+      name: token
+      in: path
+      required: true
+      description: The receipt code from the QR link (128 random bits, URL-safe base64)
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{22}$', example: Ttlxqp33Biw9KueFMBighA }
     PeriodFrom:
       name: from
       in: query
@@ -1719,3 +1880,57 @@ components:
           type: string
           enum: [pending, sent, failed]
           description: pending = not sent yet or waiting for a retry; failed = all retries used
+
+    CreatedReceiptCode:
+      type: object
+      required: [token, link, venueId, createdAt, expiresAt]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{22}$' }
+        link: { type: string, format: uri, example: 'https://studyspot-api-x8u6.onrender.com/receipt/Ttlxqp33Biw9KueFMBighA' }
+        venueId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, description: createdAt + 24 hours if not scanned (QR-009) }
+
+    ReceiptCode:
+      type: object
+      required: [token, venueId, venueName, status, expiresAt]
+      properties:
+        token: { type: string }
+        venueId: { type: string, format: uuid }
+        venueName: { type: string }
+        status: { type: string, enum: [unused, scanned, used, expired] }
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the 10-minute window closes (first scan + 10 minutes, QR-007)
+
+    IssuedVenueKey:
+      type: object
+      required: [apiKey, keyId, keyPrefix, venueId, venueName, createdAt, replacedKeys]
+      properties:
+        apiKey: { type: string, pattern: '^ssv_[A-Za-z0-9_-]{43}$', description: Shown only in this answer }
+        keyId: { type: string, format: uuid }
+        keyPrefix: { type: string, example: ssv_A5w0uDS5 }
+        venueId: { type: string, format: uuid }
+        venueName: { type: string }
+        createdAt: { type: string, format: date-time }
+        replacedKeys: { type: integer, minimum: 0, description: Earlier active keys now revoked }
+
+    VenueKeyStatus:
+      type: object
+      required: [venueId, venueName, venueActive, activeKey, revokedKeys, codesLast24h]
+      properties:
+        venueId: { type: string, format: uuid }
+        venueName: { type: string }
+        venueActive: { type: boolean }
+        activeKey:
+          type: object
+          nullable: true
+          required: [keyId, keyPrefix, createdAt]
+          properties:
+            keyId: { type: string, format: uuid }
+            keyPrefix: { type: string }
+            createdAt: { type: string, format: date-time }
+        revokedKeys: { type: integer, minimum: 0 }
+        codesLast24h: { type: integer, minimum: 0 }
