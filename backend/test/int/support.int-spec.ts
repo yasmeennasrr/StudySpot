@@ -1074,6 +1074,7 @@ describe('Support tickets on a real database (integration)', () => {
       expect(page.status).toBe(200);
       expect(page.headers['content-type']).toContain('text/html');
       expect(page.text).toContain('support.js');
+      expect(page.text).toMatch(/<meta name="referrer" content="no-referrer"/);
       expect(page.text).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/);
       expect(page.text).not.toMatch(/\sstyle=|\sonclick=/);
       expect(page.headers['content-security-policy']).toContain("script-src 'self'");

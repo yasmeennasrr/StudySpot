@@ -20,9 +20,16 @@
   function show(id) {
     ['loading', 'error', 'ticket'].forEach(function (s) { $(s).hidden = s !== id; });
   }
-  function fail(text) { $('error-text').textContent = text; show('error'); }
+  function fail(text, invalid) {
+    $('error-title').textContent = invalid ? 'Link not valid' : 'Something went wrong';
+    $('error-text').textContent = text;
+    show('error');
+  }
+  function validThread(b) { return !!b && typeof b === 'object' && Array.isArray(b.messages); }
   function when(iso) {
-    return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return typeof iso === 'string' ? iso : '';
+    return d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   }
   function setError(text) {
     $('action-error').textContent = text || '';
@@ -30,7 +37,6 @@
   }
   function setNotice(text) {
     $('notice').textContent = text || '';
-    $('notice').hidden = !text;
   }
 
   function request(method, path, payload) {
@@ -98,12 +104,15 @@
     updateControls();
     request('POST', '/messages', { message: text }).then(function (r) {
       sending = false;
-      if (r.ok) {
-        $('message').value = '';
+      if (r.ok && validThread(r.body)) {
         render(r.body);
+        $('message').value = '';
         setNotice('Your reply was sent.');
+        $('message').focus();
+      } else if (r.ok) {
+        setError('Something went wrong. Reload the page and check your request.');
       } else if (r.status === 404) {
-        fail(INVALID);
+        fail(INVALID, true);
       } else {
         setError(errorText(r, 'Could not send your reply. Try again.'));
       }
@@ -122,11 +131,12 @@
   updateControls();
 
   if (!/^[A-Za-z0-9_-]{22}$/.test(token)) {
-    fail(INVALID);
+    fail(INVALID, true);
     return;
   }
   request('GET', '').then(function (r) {
-    if (r.ok) render(r.body);
-    else fail(errorText(r, INVALID));
+    if (r.ok && validThread(r.body)) render(r.body);
+    else if (r.ok) fail('We could not read your request. Try opening the link again.', false);
+    else fail(errorText(r, 'Try opening the link again.'), r.status === 404);
   }).catch(function () { fail('No connection. Check your internet and open the link again.'); });
 })();
