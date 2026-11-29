@@ -20,7 +20,8 @@ export function configureApp(app: INestApplication): void {
   app.use(helmet());
   const origins = String(config.get('CORS_ORIGINS', '*'));
   app.enableCors({ origin: origins === '*' ? true : origins.split(',').map((o) => o.trim()) });
-  app.setGlobalPrefix(API_PREFIX, { exclude: ['/'] });
+  // The receipt QR link (PB-22) is <PUBLIC_BASE_URL>/receipt/<token>, outside /api/v1.
+  app.setGlobalPrefix(API_PREFIX, { exclude: ['/', 'receipt/:token'] });
   // Staff Console (PB-32): static page at /console, calling the Staff API at /api/v1/staff.
   (app as NestExpressApplication).useStaticAssets(join(__dirname, '..', 'console'), {
     prefix: '/console',
@@ -29,6 +30,11 @@ export function configureApp(app: INestApplication): void {
   // Coupon activation page (PB-27): the e-mail "Activate" link opens /coupon/#t=<token>.
   (app as NestExpressApplication).useStaticAssets(join(__dirname, '..', 'coupon'), {
     prefix: '/coupon',
+    index: 'index.html',
+  });
+  // Venue code generator (PB-21, UC-16): staff press "New code" and print the QR.
+  (app as NestExpressApplication).useStaticAssets(join(__dirname, '..', 'venue'), {
+    prefix: '/venue',
     index: 'index.html',
   });
   app.enableShutdownHooks();
