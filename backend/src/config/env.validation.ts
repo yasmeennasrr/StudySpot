@@ -55,4 +55,8 @@ export const envValidationSchema = Joi.object({
 
   // Public base URL used in receipt-code and coupon links.
   PUBLIC_BASE_URL: Joi.string().uri().default('http://localhost:3000'),
+  // Receipt codes (PB-21, PB-22). Where the StudySpot web app runs, for the "Continue in
+  // the browser" button on the receipt link page; empty hides it. Codes per venue per minute.
+  APP_WEB_URL: Joi.string().uri().allow('').default(''),
+  RECEIPT_CODES_PER_MINUTE: Joi.number().integer().min(1).max(600).default(10),
 });
