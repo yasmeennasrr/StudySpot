@@ -103,6 +103,41 @@
   }
 
   // -------------------------------------------------------------- sign-in view
+  // ------------------------------------------------------------- back to the app (M1)
+  /** Where the StudySpot app is: where the staff member came from, else APP_WEB_URL. */
+  const APP_KEY = 'studyspot.appUrl';
+  let appUrl = null;
+  try {
+    appUrl = localStorage.getItem(APP_KEY);
+  } catch {
+    /* private mode */
+  }
+  function rememberApp(url) {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== 'https:' && u.hostname !== 'localhost') return;
+      appUrl = u.origin + '/';
+      localStorage.setItem(APP_KEY, appUrl);
+    } catch {
+      /* not a URL, or private mode: keep what we have */
+    }
+  }
+  async function findApp() {
+    if (appUrl) return;
+    try {
+      const r = await raw('GET', '/app-link');
+      if (r && r.appWebUrl) appUrl = r.appWebUrl.replace(/\/+$/, '') + '/';
+    } catch {
+      /* no link: the console still works */
+    }
+  }
+  /** "Back to the StudySpot app": the console session stays; the app keeps its own. */
+  function backToApp() {
+    return appUrl
+      ? h('a', { class: 'back-to-app', href: appUrl, id: 'back-to-app' }, '← Back to the StudySpot app')
+      : null;
+  }
+
   function renderSignIn(message) {
     stopTimer();
     const error = h('div', { class: 'error', role: 'alert', hidden: !message }, message || '');
@@ -147,6 +182,7 @@
             'For administrators and moderators. Your session lasts 15 minutes; after that you enter your password again.'),
           form,
         ),
+        backToApp(),
       ),
     );
     email.focus();
@@ -220,6 +256,7 @@
         h('aside', { class: 'sidebar' },
           h('div', { class: 'brand' }, h('span', { class: 'brand-mark', 'aria-hidden': 'true' }, 'S'), 'Staff Console'),
           nav,
+          backToApp(),
         ),
         h('div', {},
           h('div', { class: 'topbar' },
@@ -321,7 +358,9 @@
       // they just typed (POST /staff/session) and opens /console/#handoff=<staffToken>. The
       // token is in the fragment, so it never reaches a server log; it is checked, kept for
       // this tab like any console sign-in, and removed from the address bar and history.
-      const handoff = new URLSearchParams(location.hash.replace(/^#/, '')).get('handoff');
+      const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const handoff = params.get('handoff');
+      if (params.get('app')) rememberApp(params.get('app'));
       if (handoff) {
         history.replaceState(null, '', location.pathname + location.search);
         try {
@@ -335,6 +374,7 @@
           save(null); // expired or not a staff token: the normal sign-in form appears
         }
       }
+      await findApp();
       window.addEventListener('hashchange', route);
       // A session restored from this tab may have ended: check it before showing pages.
       if (session) {

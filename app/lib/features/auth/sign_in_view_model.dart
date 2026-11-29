@@ -73,7 +73,12 @@ class SignInViewModel extends ViewModel {
     notify();
     try {
       final token = await _repository.staffSignIn(email: email, password: password);
-      if (openUrlInThisTab('$consoleUrl#handoff=${Uri.encodeComponent(token)}')) return true;
+      // The web app's own address, so the console can link back to it (not on phones or in tests).
+      final here = Uri.base;
+      final app = here.scheme == 'https' || here.scheme == 'http'
+          ? '&app=${Uri.encodeComponent(here.origin)}'
+          : '';
+      if (openUrlInThisTab('$consoleUrl#handoff=${Uri.encodeComponent(token)}$app')) return true;
       consoleLinkToShow = consoleUrl;
       return false;
     } on ApiError catch (e) {

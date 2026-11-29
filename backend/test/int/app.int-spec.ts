@@ -20,6 +20,7 @@ import { TEST_DATABASE_URL } from './test-database';
 process.env.NODE_ENV = 'test';
 process.env.SCHEDULER_ENABLED = 'false';
 process.env.THROTTLE_LIMIT = '10000';
+process.env.APP_WEB_URL = 'https://studyspot-app.example/';
 // Only ever the test database: backend/.env (your dev database) is ignored on purpose.
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? TEST_DATABASE_URL;
 
@@ -205,6 +206,12 @@ describe('StudySpot backend on a real database (integration)', () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'ok', database: 'up' });
+  });
+
+  it('TC-M1-105 tells the Staff Console where the web app is (APP_WEB_URL, no trailing slash), with no sign-in', async () => {
+    const res = await request(app.getHttpServer()).get('/api/v1/app-link');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ appWebUrl: 'https://studyspot-app.example' });
   });
 
   it('TC-M1-28 implements every operation in contracts/openapi.yaml (no unrouted paths)', async () => {

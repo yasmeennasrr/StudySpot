@@ -70,6 +70,24 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Health' }
 
+  /app-link:
+    get:
+      tags: [health]
+      summary: Where the StudySpot web app runs, for the Staff Console's "Back to the app" link (M1)
+      description: Public. From APP_WEB_URL without a trailing slash; null when it is not set.
+      operationId: getAppLink
+      security: []
+      responses:
+        '200':
+          description: The web app address, or null
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [appWebUrl]
+                properties:
+                  appWebUrl: { type: string, format: uri, nullable: true }
+
   /auth/register:
     post:
       tags: [auth]
