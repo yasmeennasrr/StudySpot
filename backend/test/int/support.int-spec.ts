@@ -411,8 +411,12 @@ describe('Support tickets on a real database (integration)', () => {
 
     it('TC-M1-120 an unexpected e-mail error never turns a saved request into a failure', async () => {
       const spy = jest.spyOn(email, 'send').mockRejectedValueOnce(new Error('boom: secret text'));
-      const res = await create({ replyEmail: 'plain@gmail.com' });
-      spy.mockRestore();
+      let res;
+      try {
+        res = await create({ replyEmail: 'plain@gmail.com' });
+      } finally {
+        spy.mockRestore();
+      }
       expect(res.status).toBe(201);
       expect(Object.keys(res.body)).toEqual(['reference']);
       const row = await ticketRow(res.body.reference);
@@ -420,6 +424,7 @@ describe('Support tickets on a real database (integration)', () => {
     });
 
     it('TC-M1-121 the request limits per client: creating and replying through a link', async () => {
+      // Relies on configureApp's trust proxy setting, so X-Forwarded-For picks the client address.
       const previous = process.env.SUPPORT_CREATE_LIMIT;
       process.env.SUPPORT_CREATE_LIMIT = '2';
       try {
@@ -456,23 +461,480 @@ describe('Support tickets on a real database (integration)', () => {
 
       // The first reference tried already exists: the request still succeeds with a new one.
       const ref = jest.spyOn(rules, 'generateReference').mockReturnValueOnce(first.reference);
-      const retried = await create({ replyEmail: 'retry2@gmail.com' });
-      expect(ref).toHaveBeenCalledTimes(2);
-      ref.mockRestore();
+      let retried;
+      try {
+        retried = await create({ replyEmail: 'retry2@gmail.com' });
+        expect(ref).toHaveBeenCalledTimes(2);
+      } finally {
+        ref.mockRestore();
+      }
       expect(retried.status).toBe(201);
       expect(retried.body.reference).not.toBe(first.reference);
       expect(retried.body.reference).toMatch(REFERENCE);
 
       // A token-hash clash is a different constraint: it is not retried.
       const tok = jest.spyOn(rules, 'newSupportToken').mockReturnValue(first.token);
-      const clash = await create({ replyEmail: 'retry3@gmail.com' });
-      expect(tok).toHaveBeenCalledTimes(1);
-      tok.mockRestore();
+      let clash;
+      try {
+        clash = await create({ replyEmail: 'retry3@gmail.com' });
+        expect(tok).toHaveBeenCalledTimes(1);
+      } finally {
+        tok.mockRestore();
+      }
       expect(clash.status).toBe(500);
       const [{ n }] = await db.query(
         `SELECT count(*)::int AS n FROM support_tickets WHERE reply_email = 'retry3@gmail.com'`,
       );
       expect(n).toBe(0);
+    });
+  });
+
+  describe('staff', () => {
+    const STAFF_PASSWORD = 'staffpass123';
+    const BASE = '/api/v1/staff/support/tickets';
+    let adminId: string;
+    let adminName: string;
+    let adminAuth: string;
+    let modAuth: string;
+    let studentAuth: string;
+
+    const signIn = async (mail: string) => {
+      const res = await api()
+        .post('/api/v1/staff/session')
+        .send({ email: mail, password: STAFF_PASSWORD });
+      expect(res.status).toBe(200);
+      return `Bearer ${res.body.staffToken as string}`;
+    };
+    const get = (path: string, auth = adminAuth) =>
+      api().get(`${BASE}${path}`).set('Authorization', auth);
+    const post = (path: string, payload: object = {}, auth = adminAuth) =>
+      api().post(`${BASE}${path}`).set('Authorization', auth).send(payload);
+    const lastLinkToken = () => {
+      const text = email.sent[email.sent.length - 1].text;
+      return /#t=([A-Za-z0-9_-]{22})/.exec(text)![1];
+    };
+    /** A ticket made through the public API; returns its id too. */
+    const made = async (replyEmail: string, over: Record<string, unknown> = {}) => {
+      const t = await openTicket({ replyEmail, ...over });
+      const [row] = await db.query(`SELECT id FROM support_tickets WHERE reference = $1`, [
+        t.reference,
+      ]);
+      return { ...t, id: row.id as string };
+    };
+    /** Security-log rows are written by an async listener, so wait for them. */
+    const auditRows = async (action: string, target: string) => {
+      for (let i = 0; i < 40; i += 1) {
+        const rows = await db.query(
+          `SELECT action, target, details::text AS details, actor_id FROM audit_log
+            WHERE action = $1 AND target = $2`,
+          [action, target],
+        );
+        if (rows.length) return rows as { details: string; actor_id: string | null }[];
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return [];
+    };
+
+    beforeAll(async () => {
+      const hash = await bcrypt.hash(STAFF_PASSWORD, 4);
+      adminId = await seedUser({ email: 'support.admin@studyspot.test', role: 'admin' });
+      const modId = await seedUser({ email: 'support.mod@studyspot.test', role: 'moderator' });
+      await db.query(
+        `UPDATE users SET password_hash = $1, display_name = 'Sam Support' WHERE id = $2`,
+        [hash, adminId],
+      );
+      await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [hash, modId]);
+      adminName = 'Sam Support';
+      adminAuth = await signIn('support.admin@studyspot.test');
+      modAuth = await signIn('support.mod@studyspot.test');
+
+      const studentId = await seedUser({ email: 'support.student@studyspot.test' });
+      await db.query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [
+        await bcrypt.hash('devpass123', 4),
+        studentId,
+      ]);
+      const login = await api()
+        .post('/api/v1/auth/login')
+        .send({ email: 'support.student@studyspot.test', password: 'devpass123' });
+      studentAuth = `Bearer ${login.body.accessToken as string}`;
+    });
+
+    it('TC-M1-123 admins see requests, unresolved first, and can filter and search', async () => {
+      const dom = 'stafflist.test';
+      const open = await seedTicket({ reference: 'SUP-LISTO1', replyEmail: `o@${dom}` });
+      const answered = await seedTicket({
+        reference: 'SUP-LISTA1',
+        status: 'answered',
+        replyEmail: `a@${dom}`,
+        topic: 'sign_in',
+      });
+      const closed = await seedTicket({
+        reference: 'SUP-LISTC1',
+        status: 'closed',
+        replyEmail: `c@${dom}`,
+        accountEmail: 'Mixed.Case@studyspot.test',
+      });
+      await seedMessage(open);
+      await seedMessage(answered);
+      await seedMessage(answered, { author: 'staff' });
+      await seedMessage(closed);
+      // The closed one is the newest, to prove status outranks recency.
+      await db.query(
+        `UPDATE support_tickets SET last_message_at = now() + interval '1 hour' WHERE id = $1`,
+        [closed],
+      );
+      await db.query(`UPDATE support_tickets SET last_email_error = 'x' WHERE id = $1`, [answered]);
+
+      const list = await get(`?q=${dom}`);
+      expect(list.status).toBe(200);
+      expect(list.body.map((t: { reference: string }) => t.reference)).toEqual([
+        'SUP-LISTO1',
+        'SUP-LISTA1',
+      ]);
+      expect(list.body[1]).toMatchObject({
+        id: answered,
+        topic: 'sign_in',
+        status: 'answered',
+        messageCount: 2,
+        lastAuthor: 'staff',
+        emailFailed: true,
+      });
+      expect(list.body[0]).toMatchObject({
+        messageCount: 1,
+        lastAuthor: 'requester',
+        emailFailed: false,
+      });
+      expect(Object.keys(list.body[0]).sort()).toEqual([
+        'accountEmail',
+        'emailFailed',
+        'id',
+        'lastAuthor',
+        'lastMessageAt',
+        'messageCount',
+        'reference',
+        'replyEmail',
+        'status',
+        'topic',
+      ]);
+
+      const all = await get(`?q=${dom}&status=all`);
+      expect(all.body.map((t: { reference: string }) => t.reference)).toEqual([
+        'SUP-LISTO1',
+        'SUP-LISTA1',
+        'SUP-LISTC1',
+      ]);
+      const onlyClosed = await get(`?q=${dom}&status=closed`);
+      expect(onlyClosed.body).toHaveLength(1);
+      expect((await get(`?q=${dom}&status=open`)).body).toHaveLength(1);
+      expect((await get(`?q=${dom}&status=unresolved`)).body).toHaveLength(2);
+      expect((await get(`?q=${dom}&status=all&topic=sign_in`)).body).toHaveLength(1);
+
+      // q: trimmed, case-insensitive, over reference, account e-mail and reply e-mail.
+      expect((await get('?q=%20%20sup-listc1%20&status=all')).body).toHaveLength(1);
+      expect((await get('?q=MIXED.case&status=all')).body).toHaveLength(1);
+      expect((await get(`?q=C@${dom.toUpperCase()}&status=all`)).body).toHaveLength(1);
+      // LIKE wildcards are plain characters.
+      expect((await get('?q=%25&status=all')).body).toHaveLength(0);
+      expect((await get('?q=SUP-LIST_1&status=all')).body).toHaveLength(0);
+
+      // limit bounds.
+      expect((await get(`?q=${dom}&status=all&limit=2`)).body).toHaveLength(2);
+      expect((await get(`?q=${dom}&status=all&limit=1`)).body).toHaveLength(1);
+      expect((await get('?limit=200')).status).toBe(200);
+      for (const bad of [
+        'limit=0',
+        'limit=201',
+        'limit=abc',
+        'status=pending',
+        'topic=billing',
+        'q=',
+        `q=${'x'.repeat(101)}`,
+      ]) {
+        expect((await get(`?${bad}`)).status).toBe(400);
+      }
+      // 100 characters are fine.
+      expect((await get(`?q=${'x'.repeat(100)}`)).status).toBe(200);
+    });
+
+    it('TC-M1-124 an admin reply e-mails the student and marks the request answered', async () => {
+      const t = await made('reply-flow@gmail.com');
+      const before = email.sent.length;
+      await db.query(
+        `UPDATE support_tickets SET last_message_at = now() - interval '1 hour' WHERE id = $1`,
+        [t.id],
+      );
+
+      const res = await post(`/${t.id}/replies`, { message: '  We reactivated your account.  ' });
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('answered');
+      expect(res.body.id).toBe(t.id);
+      const last = res.body.messages[res.body.messages.length - 1];
+      expect(last).toMatchObject({
+        author: 'staff',
+        staffName: adminName,
+        body: 'We reactivated your account.',
+      });
+      expect(res.body.messages[0]).toMatchObject({ author: 'requester', staffName: null });
+      expect(res.body.lastEmailError).toBeNull();
+      expect(new Date(res.body.lastMessageAt).getTime()).toBeGreaterThan(Date.now() - 60_000);
+
+      expect(email.sent).toHaveLength(before + 1);
+      const mail = email.sent[before];
+      expect(mail.to).toBe('reply-flow@gmail.com');
+      expect(mail.subject).toBe(`StudySpot support replied to ${t.reference}`);
+      expect(mail.text).toContain('We reactivated your account.');
+
+      // The new link works, shows the reply and never the staff name; the old link is gone.
+      const thread = await api().get(`/api/v1/support/by-token/${lastLinkToken()}`);
+      expect(thread.status).toBe(200);
+      expect(thread.body.status).toBe('answered');
+      expect(thread.body.messages[1]).toMatchObject({
+        author: 'staff',
+        body: 'We reactivated your account.',
+      });
+      expect(JSON.stringify(thread.body)).not.toContain('staffName');
+      expect(JSON.stringify(thread.body)).not.toContain(adminName);
+      expect((await api().get(`/api/v1/support/by-token/${t.token}`)).status).toBe(404);
+
+      // The detail view and the list agree.
+      const detail = await get(`/${t.id}`);
+      expect(detail.status).toBe(200);
+      expect(detail.body.messages).toHaveLength(2);
+      expect(detail.body.replyEmail).toBe('reply-flow@gmail.com');
+
+      // Invalid replies: empty, whitespace-only, too long; max length is fine.
+      for (const message of ['', '   \n ', 'x'.repeat(4001)]) {
+        expect((await post(`/${t.id}/replies`, { message })).status).toBe(400);
+      }
+      expect((await post(`/${t.id}/replies`, {})).status).toBe(400);
+      expect((await post(`/${t.id}/replies`, { message: 'ok', close: 'yes' })).status).toBe(400);
+      expect((await post(`/${t.id}/replies`, { message: 'ok', close: 'false' })).status).toBe(200);
+      expect((await post(`/${t.id}/replies`, { message: 'x'.repeat(4000) })).status).toBe(200);
+
+      // Unknown and malformed ids.
+      const missing = '00000000-0000-4000-8000-00000000dead';
+      for (const [res2, code] of [
+        [await get(`/${missing}`), 404],
+        [await post(`/${missing}/replies`, { message: 'hi' }), 404],
+        [await post(`/${missing}/close`), 404],
+        [await post(`/${missing}/reopen`), 404],
+        [await post(`/${missing}/resend-email`), 404],
+        [await get('/not-a-uuid'), 400],
+        [await post('/not-a-uuid/close'), 400],
+      ] as const) {
+        expect(res2.status).toBe(code);
+      }
+      expect((await get(`/${missing}`)).body.code).toBe('NOT_FOUND');
+    });
+
+    it('TC-M1-125 send and close, close, reopen, and a student message on a closed request', async () => {
+      const t = await made('close-flow@gmail.com');
+      const sent = await post(`/${t.id}/replies`, { message: 'All sorted.', close: true });
+      expect(sent.status).toBe(200);
+      expect(sent.body.status).toBe('closed');
+      const [row] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      expect(row.closed_at).not.toBeNull();
+      const token = lastLinkToken();
+      expect((await api().get(`/api/v1/support/by-token/${token}`)).body.status).toBe('closed');
+
+      // Closing again keeps the first closing time.
+      const first = row.closed_at as Date;
+      await new Promise((r) => setTimeout(r, 20));
+      const again = await post(`/${t.id}/close`);
+      expect(again.status).toBe(200);
+      const [row2] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      expect((row2.closed_at as Date).getTime()).toBe(first.getTime());
+
+      const reopened = await post(`/${t.id}/reopen`);
+      expect(reopened.status).toBe(200);
+      expect(reopened.body.status).toBe('open');
+      const [row3] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      expect(row3.closed_at).toBeNull();
+
+      const closed = await post(`/${t.id}/close`);
+      expect(closed.body.status).toBe('closed');
+      const [row4] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      expect(row4.closed_at).not.toBeNull();
+
+      // The student writes on the closed request (within 30 days): it is open again.
+      const student = await api()
+        .post(`/api/v1/support/by-token/${token}/messages`)
+        .send({ message: 'Thanks, one more thing' });
+      expect(student.status).toBe(200);
+      expect(student.body.status).toBe('open');
+      expect((await get(`/${t.id}`)).body.status).toBe('open');
+
+      // A plain reply on a closed request makes it answered again.
+      await post(`/${t.id}/close`);
+      const reply = await post(`/${t.id}/replies`, { message: 'Welcome back' });
+      expect(reply.body.status).toBe('answered');
+      const [row5] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      expect(row5.closed_at).toBeNull();
+      // Reopening an answered request makes it open.
+      expect((await post(`/${t.id}/reopen`)).body.status).toBe('open');
+    });
+
+    it('TC-M1-126 resend rotates the link; with no reply it sends the confirmation', async () => {
+      const t = await made('resend-flow@gmail.com');
+      const before = email.sent.length;
+      // No staff reply yet: the confirmation is sent again.
+      const resent = await post(`/${t.id}/resend-email`);
+      expect(resent.status).toBe(200);
+      expect(email.sent).toHaveLength(before + 1);
+      expect(email.sent[before].to).toBe('resend-flow@gmail.com');
+      expect(email.sent[before].subject).toBe(`We got your StudySpot request ${t.reference}`);
+      const fresh = lastLinkToken();
+      expect(fresh).not.toBe(t.token);
+      expect((await api().get(`/api/v1/support/by-token/${t.token}`)).status).toBe(404);
+      expect((await api().get(`/api/v1/support/by-token/${fresh}`)).status).toBe(200);
+
+      // After a reply it re-sends the latest reply, with another new link.
+      await post(`/${t.id}/replies`, { message: 'First answer' });
+      await post(`/${t.id}/replies`, { message: 'Second answer' });
+      const stored = await db.query(`SELECT access_token_hash FROM support_tickets WHERE id = $1`, [
+        t.id,
+      ]);
+      await post(`/${t.id}/resend-email`);
+      const mail = email.sent[email.sent.length - 1];
+      expect(mail.subject).toBe(`StudySpot support replied to ${t.reference}`);
+      expect(mail.text).toContain('Second answer');
+      expect(mail.text).not.toContain('First answer');
+      const newest = lastLinkToken();
+      expect((await api().get(`/api/v1/support/by-token/${newest}`)).status).toBe(200);
+      expect((await api().get(`/api/v1/support/by-token/${fresh}`)).status).toBe(404);
+      const after = await db.query(`SELECT access_token_hash FROM support_tickets WHERE id = $1`, [
+        t.id,
+      ]);
+      expect(after[0].access_token_hash).not.toBe(stored[0].access_token_hash);
+      // The status is not touched by a resend.
+      expect((await get(`/${t.id}`)).body.status).toBe('answered');
+    });
+
+    it('TC-M1-127 the detail shows the account live, including a suspension and its reactivation', async () => {
+      const id = await seedUser({ email: 'suspended.student@studyspot.test' });
+      await db.query(`UPDATE users SET suspended = true WHERE id = $1`, [id]);
+      const t = await made('susp@gmail.com', { accountEmail: 'suspended.student@studyspot.test' });
+
+      const detail = await get(`/${t.id}`);
+      expect(detail.status).toBe(200);
+      expect(detail.body.account).toMatchObject({
+        id,
+        email: 'suspended.student@studyspot.test',
+        role: 'user',
+        suspended: true,
+      });
+      expect(Object.keys(detail.body.account).sort()).toEqual([
+        'createdAt',
+        'displayName',
+        'email',
+        'id',
+        'role',
+        'suspended',
+      ]);
+      expect(detail.body).toMatchObject({
+        sentSignedIn: false,
+        lastEmailError: null,
+        topic: 'account_suspended',
+      });
+
+      const reactivated = await api()
+        .post(`/api/v1/staff/accounts/${id}/reactivate`)
+        .set('Authorization', adminAuth);
+      expect(reactivated.status).toBe(200);
+      expect((await get(`/${t.id}`)).body.account.suspended).toBe(false);
+
+      // No matching account: null. An account deleted later: null as well.
+      const stranger = await made('stranger@gmail.com', {
+        accountEmail: 'nobody.at.all@nowhere.test',
+      });
+      expect((await get(`/${stranger.id}`)).body.account).toBeNull();
+      await db.query(`DELETE FROM users WHERE id = $1`, [id]);
+      expect((await get(`/${t.id}`)).body.account).toBeNull();
+    });
+
+    it('TC-M1-128 only administrators may use the staff support routes', async () => {
+      const t = await made('access@gmail.com');
+      const routes: [string, string][] = [
+        ['get', ''],
+        ['get', `/${t.id}`],
+        ['post', `/${t.id}/replies`],
+        ['post', `/${t.id}/close`],
+        ['post', `/${t.id}/reopen`],
+        ['post', `/${t.id}/resend-email`],
+      ];
+      for (const [method, path] of routes) {
+        const call = (auth?: string) => {
+          const r =
+            method === 'get'
+              ? api().get(`${BASE}${path}`)
+              : api().post(`${BASE}${path}`).send({ message: 'hi' });
+          return auth ? r.set('Authorization', auth) : r;
+        };
+        expect((await call(modAuth)).status).toBe(403);
+        expect((await call(studentAuth)).status).toBe(401);
+        expect((await call()).status).toBe(401);
+      }
+      // Nothing changed.
+      expect((await get(`/${t.id}`)).body.status).toBe('open');
+      expect((await get(`/${t.id}`)).body.messages).toHaveLength(1);
+    });
+
+    it('TC-M1-129 replying, closing, reopening and resending are logged without message text', async () => {
+      const t = await made('audit@gmail.com');
+      const secret = 'Our private diagnosis XYZZY';
+      await post(`/${t.id}/replies`, { message: secret, close: true });
+      await post(`/${t.id}/reopen`);
+      await post(`/${t.id}/close`);
+      await post(`/${t.id}/resend-email`);
+
+      for (const action of [
+        'support.replied',
+        'support.closed',
+        'support.reopened',
+        'support.email_resent',
+      ]) {
+        const rows = await auditRows(action, t.reference);
+        expect(rows.length).toBeGreaterThanOrEqual(1);
+        for (const row of rows) {
+          expect(JSON.parse(row.details)).toEqual({ ticketId: t.id });
+          expect(row.details).not.toContain('XYZZY');
+          expect(row.actor_id).toBe(adminId);
+        }
+      }
+      // Send and close logs both the reply and the close; the second close is a no-op.
+      expect(await auditRows('support.closed', t.reference)).toHaveLength(2);
+      const all = await db.query(
+        `SELECT details::text AS d, target FROM audit_log WHERE target = $1`,
+        [t.reference],
+      );
+      expect(JSON.stringify(all)).not.toContain(secret);
+    });
+
+    it('TC-M1-130 an e-mail that cannot be sent never fails a reply, and a resend clears the error', async () => {
+      const t = await made('mailfail@gmail.com');
+      email.failNext();
+      const res = await post(`/${t.id}/replies`, { message: 'Hello again' });
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('answered');
+      expect(res.body.lastEmailError).toBe('E-mail could not be sent (fake outage)');
+      expect(res.body.messages).toHaveLength(2);
+      const listed = await get('?q=mailfail@gmail.com');
+      expect(listed.body[0].emailFailed).toBe(true);
+
+      const resent = await post(`/${t.id}/resend-email`);
+      expect(resent.status).toBe(200);
+      expect(resent.body.lastEmailError).toBeNull();
+      expect(email.sent[email.sent.length - 1].text).toContain('Hello again');
+
+      // An unexpected error is recorded generically, and a failed resend keeps the ticket as it was.
+      const spy = jest.spyOn(email, 'send').mockRejectedValueOnce(new Error('boom: secret text'));
+      try {
+        const failed = await post(`/${t.id}/resend-email`);
+        expect(failed.status).toBe(200);
+        expect(failed.body.lastEmailError).toBe('E-mail could not be sent (unexpected error)');
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 });

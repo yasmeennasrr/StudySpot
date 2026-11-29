@@ -5,6 +5,7 @@ import { SUPPORT } from '../../contracts';
 import { SupportMessageEntity, SupportTicketEntity, UserEntity } from '../../db/entities';
 import { AccountsModule } from '../accounts/accounts.module';
 import { ClockModule } from '../clock/clock.module';
+import { StaffSupportController } from './staff-support.controller';
 import { SupportController } from './support.controller';
 import { SupportService } from './support.service';
 
@@ -20,7 +21,7 @@ import { SupportService } from './support.service';
     EmailAdapterModule,
     ClockModule,
   ],
-  controllers: [SupportController],
+  controllers: [SupportController, StaffSupportController],
   providers: [{ provide: SUPPORT, useClass: SupportService }],
   exports: [SUPPORT],
 })

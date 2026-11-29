@@ -1210,6 +1210,145 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
+  /staff/support/tickets:
+    get:
+      tags: [staff]
+      summary: Support requests, open first, then answered, then closed (design 2026-11-29). Administrators only
+      description: |
+        Without status the list shows unresolved requests (open and answered); status=all removes the
+        status filter. q (1 to 100 characters, trimmed, not case-sensitive) matches the reference, the
+        account e-mail and the reply e-mail. Within a status the newest message comes first.
+      operationId: staffListSupportTickets
+      security: [{ staffToken: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, answered, closed, unresolved, all], default: unresolved } }
+        - { name: topic, in: query, schema: { $ref: '#/components/schemas/SupportTopic' } }
+        - { name: q, in: query, schema: { type: string, minLength: 1, maxLength: 100 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 200 } }
+      responses:
+        '200':
+          description: Requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SupportTicketRow' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /staff/support/tickets/{ticketId}:
+    get:
+      tags: [staff]
+      summary: One support request with its conversation and the account it is about (design 2026-11-29)
+      description: The account is read live, so a suspension shows as it is now. It is null when no account matches.
+      operationId: staffGetSupportTicket
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/SupportTicketId' }
+      responses:
+        '200':
+          description: The request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /staff/support/tickets/{ticketId}/replies:
+    post:
+      tags: [staff]
+      summary: Answer a support request and e-mail the student (design 2026-11-29)
+      description: |
+        The request becomes answered, or closed when close is true. A reply to a closed request makes it
+        answered again unless close is true. The e-mail carries a new link and older links stop working.
+        If the e-mail cannot be sent the reply is still saved (lastEmailError is set; resend later).
+        Logged as support.replied (and support.closed with close), without the message text.
+      operationId: staffReplySupportTicket
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/SupportTicketId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffSupportReply' }
+      responses:
+        '200':
+          description: The request with the new reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /staff/support/tickets/{ticketId}/close:
+    post:
+      tags: [staff]
+      summary: Close a support request (design 2026-11-29)
+      description: Safe to repeat; closing a closed request keeps the first closing time. The student's link keeps working for 30 days. Logged as support.closed.
+      operationId: staffCloseSupportTicket
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/SupportTicketId' }
+      responses:
+        '200':
+          description: The request, now closed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /staff/support/tickets/{ticketId}/reopen:
+    post:
+      tags: [staff]
+      summary: Reopen a support request (design 2026-11-29)
+      description: Safe to repeat. Logged as support.reopened (not when it was open already).
+      operationId: staffReopenSupportTicket
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/SupportTicketId' }
+      responses:
+        '200':
+          description: The request, now open
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /staff/support/tickets/{ticketId}/resend-email:
+    post:
+      tags: [staff]
+      summary: Send the last e-mail of a support request again, with a new link (design 2026-11-29)
+      description: |
+        Sends the latest staff reply, or the confirmation when there is none. The previous link stops
+        working. The status does not change. A failure to send is recorded in lastEmailError, not
+        returned as an error. Logged as support.email_resent.
+      operationId: staffResendSupportEmail
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/SupportTicketId' }
+      responses:
+        '200':
+          description: The request; lastEmailError is null when the e-mail went out
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketDetail' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /venue/receipt-codes:
     post:
       tags: [receipts]
@@ -1406,6 +1545,11 @@ components:
       description: Venue API key (ssv_...) issued by an administrator (PB-35). Venue API only.
 
   parameters:
+    SupportTicketId:
+      name: ticketId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ReceiptToken:
       name: token
       in: path
@@ -1580,6 +1724,62 @@ components:
               author: { type: string, enum: [requester, staff] }
               body: { type: string }
               createdAt: { type: string, format: date-time }
+
+    SupportTicketRow:
+      type: object
+      required: [id, reference, topic, status, accountEmail, replyEmail, messageCount, lastMessageAt, lastAuthor, emailFailed]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, example: SUP-7K4Q2M }
+        topic: { $ref: '#/components/schemas/SupportTopic' }
+        status: { type: string, enum: [open, answered, closed] }
+        accountEmail: { type: string }
+        replyEmail: { type: string }
+        messageCount: { type: integer, minimum: 0 }
+        lastMessageAt: { type: string, format: date-time }
+        lastAuthor: { type: string, enum: [requester, staff] }
+        emailFailed: { type: boolean, description: True when the last e-mail could not be sent }
+    SupportTicketDetail:
+      type: object
+      required: [id, reference, topic, status, accountEmail, replyEmail, createdAt, lastMessageAt, sentSignedIn, lastEmailError, account, messages]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, example: SUP-7K4Q2M }
+        topic: { $ref: '#/components/schemas/SupportTopic' }
+        status: { type: string, enum: [open, answered, closed] }
+        accountEmail: { type: string }
+        replyEmail: { type: string }
+        createdAt: { type: string, format: date-time }
+        lastMessageAt: { type: string, format: date-time }
+        sentSignedIn: { type: boolean }
+        lastEmailError: { type: string, nullable: true }
+        account:
+          type: object
+          nullable: true
+          required: [id, displayName, email, role, suspended, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            displayName: { type: string }
+            email: { type: string }
+            role: { type: string, enum: [user, moderator, admin] }
+            suspended: { type: boolean }
+            createdAt: { type: string, format: date-time }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [author, staffName, body, createdAt]
+            properties:
+              author: { type: string, enum: [requester, staff] }
+              staffName: { type: string, nullable: true, description: Display name of the administrator who wrote a staff message }
+              body: { type: string }
+              createdAt: { type: string, format: date-time }
+    StaffSupportReply:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 4000, description: Trimmed before it is checked }
+        close: { type: boolean, default: false, description: Send and close in one step }
 
     ErrorCode:
       type: string
