@@ -32,6 +32,23 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- PB-22 / EIR-014: receipt QR links open the receipt survey (go_router /receipt/<token>).
+                 "Open in the StudySpot app" on the receipt link page uses this custom scheme. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="studyspot" android:host="open" android:pathPrefix="/receipt/"/>
+            </intent-filter>
+            <!-- The printed https link itself (App Link). It opens the app directly once the backend
+                 serves /.well-known/assetlinks.json for this app's signing key; until then Android
+                 opens the receipt link page, which offers the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="studyspot-api-x8u6.onrender.com" android:pathPrefix="/receipt/"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
