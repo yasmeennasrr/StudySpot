@@ -55,6 +55,7 @@ npm run dev       # http://localhost:3000/api/v1, docs at http://localhost:3000/
 ```
 
 After every `git pull`, run `npm run setup` again (it is safe to repeat and picks up new packages and migrations).
+Support requests: the private support link is logged at debug level only when `NODE_ENV` is not `production`, so keep `LOG_LEVEL=debug` in `backend/.env` locally to see it (the fake e-mail adapter logs only the subject).
 Using Supabase instead of Docker: set `DATABASE_URL` and `DATABASE_SSL=true` in `backend/.env`, then `npm run setup -- --no-docker`.
 
 Before pushing:

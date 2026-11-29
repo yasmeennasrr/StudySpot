@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
+import { QueryFailedError } from 'typeorm';
 import { AdapterUnavailableError, AppError } from '../../src/common/errors/app-error';
 import { AllExceptionsFilter } from '../../src/common/errors/all-exceptions.filter';
 import { ErrorCode, HTTP_STATUS_BY_CODE } from '../../src/common/errors/error-codes';
@@ -75,6 +76,36 @@ describe('AllExceptionsFilter', () => {
     const logged = JSON.stringify(errorSpy.mock.calls);
     expect(logged).not.toContain('SECRETTOKEN');
     expect(logged).toContain('/api/v1/support/by-token/[redacted]/messages?x=1');
+    errorSpy.mockRestore();
+  });
+
+  it('TC-M1-119 keeps SQL parameters and row details out of the unhandled-error log', () => {
+    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const req = { id: 'r2', method: 'POST', url: '/api/v1/support/tickets' };
+    const host = {
+      switchToHttp: () => ({ getRequest: () => req, getResponse: () => res }),
+    } as unknown as ArgumentsHost;
+    const driverError = Object.assign(new Error('duplicate key value violates unique constraint'), {
+      code: '23505',
+      constraint: 'uq_x',
+      detail: 'Key (reply_email)=(private@person.test) already exists.',
+      parameters: ['private@person.test', 'my secret message'],
+      query: 'INSERT INTO support_tickets',
+    });
+    const err = new QueryFailedError(
+      'INSERT INTO support_messages',
+      ['private@person.test', 'my secret message'],
+      driverError,
+    );
+    filter.catch(err, host);
+    const logged = JSON.stringify(errorSpy.mock.calls);
+    expect(logged).not.toContain('private@person.test');
+    expect(logged).not.toContain('my secret message');
+    expect(logged).not.toContain('INSERT INTO');
+    expect(logged).toContain('23505');
+    expect(logged).toContain('uq_x');
+    expect(res.status).toHaveBeenCalledWith(500);
     errorSpy.mockRestore();
   });
 });

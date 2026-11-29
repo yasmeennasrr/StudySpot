@@ -1,4 +1,5 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AdapterUnavailableError, AppError } from './app-error';
@@ -39,11 +40,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
       body.code !== ErrorCode.NOT_IMPLEMENTED
     ) {
       this.logger.error(
-        { requestId: body.requestId, err: exception },
+        { requestId: body.requestId, err: this.loggable(exception) },
         `Unhandled error on ${req?.method} ${redactUrl(req?.url ?? '')}`,
       );
     }
     res.status(status).json(body);
+  }
+
+  /**
+   * A database error carries the SQL parameters and the row detail, which hold what people typed
+   * (e-mails, messages). Only the error name, code, constraint and stack are logged.
+   */
+  private loggable(exception: unknown): unknown {
+    if (!(exception instanceof QueryFailedError)) return exception;
+    const driver = (exception.driverError ?? {}) as { code?: string; constraint?: string };
+    return {
+      type: exception.name,
+      message: exception.message,
+      code: driver.code,
+      constraint: driver.constraint,
+      stack: exception.stack,
+    };
   }
 
   toBody(exception: unknown): { status: number; body: ErrorBody } {

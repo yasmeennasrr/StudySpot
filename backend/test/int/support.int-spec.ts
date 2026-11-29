@@ -181,11 +181,17 @@ describe('Support tickets on a real database (integration)', () => {
     });
 
     it('TC-M1-111 a request for an unknown and a known e-mail get the same answer', async () => {
+      const before = email.sent.length;
       const known = await create({ replyEmail: 'same1@gmail.com' });
+      expect(email.sent).toHaveLength(before + 1);
+      expect(email.sent[before].to).toBe('same1@gmail.com');
       const unknown = await create({
         accountEmail: 'nobody@nowhere.test',
         replyEmail: 'same2@gmail.com',
       });
+      // The unknown account gets an e-mail too, to its own reply address.
+      expect(email.sent).toHaveLength(before + 2);
+      expect(email.sent[before + 1].to).toBe('same2@gmail.com');
       expect(known.status).toBe(201);
       expect(unknown.status).toBe(201);
       expect(Object.keys(known.body)).toEqual(['reference']);
@@ -219,6 +225,14 @@ describe('Support tickets on a real database (integration)', () => {
       expect(thread.body.reference).toBe(res.body.reference);
       expect(thread.body.status).toBe('open');
       expect(thread.body.messages).toHaveLength(1);
+      expect(Object.keys(thread.body).sort()).toEqual([
+        'createdAt',
+        'messages',
+        'reference',
+        'status',
+        'topic',
+      ]);
+      expect(Object.keys(thread.body.messages[0]).sort()).toEqual(['author', 'body', 'createdAt']);
       expect(thread.body.messages[0]).toMatchObject({ author: 'requester' });
       const raw = JSON.stringify(thread.body);
       for (const forbidden of ['replyEmail', 'accountEmail', 'staffName', 'real@gmail.com']) {
@@ -233,6 +247,11 @@ describe('Support tickets on a real database (integration)', () => {
     it('TC-M1-113 the student replies through the link and a closed ticket reopens', async () => {
       const { reference, token } = await openTicket({ replyEmail: 'reply1@gmail.com' });
       const sent = email.sent.length;
+      await db.query(
+        `UPDATE support_tickets SET last_message_at = now() - interval '1 hour' WHERE reference = $1`,
+        [reference],
+      );
+      const lastBefore = (await ticketRow(reference)).last_message_at as Date;
       const res = await api()
         .post(`/api/v1/support/by-token/${token}/messages`)
         .send({ message: '  One more detail.  ' });
@@ -241,6 +260,9 @@ describe('Support tickets on a real database (integration)', () => {
       expect(res.body.messages).toHaveLength(2);
       expect(res.body.messages[1]).toMatchObject({ author: 'requester', body: 'One more detail.' });
       expect(email.sent).toHaveLength(sent); // no e-mail about the student's own reply
+      expect((await ticketRow(reference)).last_message_at.getTime()).toBeGreaterThan(
+        lastBefore.getTime(),
+      );
 
       // Answered, then the student writes: back to open.
       await db.query(`UPDATE support_tickets SET status = 'answered' WHERE reference = $1`, [
@@ -385,6 +407,72 @@ describe('Support tickets on a real database (integration)', () => {
       expect((await post('  ')).status).toBe(400);
       expect((await post(undefined)).status).toBe(400);
       expect((await post('x'.repeat(2000))).status).toBe(200);
+    });
+
+    it('TC-M1-120 an unexpected e-mail error never turns a saved request into a failure', async () => {
+      const spy = jest.spyOn(email, 'send').mockRejectedValueOnce(new Error('boom: secret text'));
+      const res = await create({ replyEmail: 'plain@gmail.com' });
+      spy.mockRestore();
+      expect(res.status).toBe(201);
+      expect(Object.keys(res.body)).toEqual(['reference']);
+      const row = await ticketRow(res.body.reference);
+      expect(row.last_email_error).toBe('E-mail could not be sent (unexpected error)');
+    });
+
+    it('TC-M1-121 the request limits per client: creating and replying through a link', async () => {
+      const previous = process.env.SUPPORT_CREATE_LIMIT;
+      process.env.SUPPORT_CREATE_LIMIT = '2';
+      try {
+        const post = (n: number) =>
+          api()
+            .post('/api/v1/support/tickets')
+            .set('X-Forwarded-For', '203.0.113.7')
+            .send(body({ replyEmail: `limit${n}@gmail.com` }));
+        expect((await post(1)).status).toBe(201);
+        expect((await post(2)).status).toBe(201);
+        const third = await post(3);
+        expect(third.status).toBe(429);
+        expect(third.body.code).toBe('RATE_LIMITED');
+      } finally {
+        if (previous === undefined) delete process.env.SUPPORT_CREATE_LIMIT;
+        else process.env.SUPPORT_CREATE_LIMIT = previous;
+      }
+
+      const { token } = await openTicket({ replyEmail: 'limit-link@gmail.com' });
+      const reply = () =>
+        api()
+          .post(`/api/v1/support/by-token/${token}/messages`)
+          .set('X-Forwarded-For', '203.0.113.8')
+          .send({ message: 'again' });
+      for (let i = 0; i < 10; i += 1) expect((await reply()).status).toBe(200);
+      const eleventh = await reply();
+      expect(eleventh.status).toBe(429);
+      expect(eleventh.body.code).toBe('RATE_LIMITED');
+    });
+
+    it('TC-M1-122 a reference clash is retried; a clash on another column is not', async () => {
+      const rules = await import('../../src/modules/support/support.rules');
+      const first = await openTicket({ replyEmail: 'retry1@gmail.com' });
+
+      // The first reference tried already exists: the request still succeeds with a new one.
+      const ref = jest.spyOn(rules, 'generateReference').mockReturnValueOnce(first.reference);
+      const retried = await create({ replyEmail: 'retry2@gmail.com' });
+      expect(ref).toHaveBeenCalledTimes(2);
+      ref.mockRestore();
+      expect(retried.status).toBe(201);
+      expect(retried.body.reference).not.toBe(first.reference);
+      expect(retried.body.reference).toMatch(REFERENCE);
+
+      // A token-hash clash is a different constraint: it is not retried.
+      const tok = jest.spyOn(rules, 'newSupportToken').mockReturnValue(first.token);
+      const clash = await create({ replyEmail: 'retry3@gmail.com' });
+      expect(tok).toHaveBeenCalledTimes(1);
+      tok.mockRestore();
+      expect(clash.status).toBe(500);
+      const [{ n }] = await db.query(
+        `SELECT count(*)::int AS n FROM support_tickets WHERE reply_email = 'retry3@gmail.com'`,
+      );
+      expect(n).toBe(0);
     });
   });
 });

@@ -81,16 +81,6 @@ export class SupportService implements ISupport {
       ? normalizeEmail(signedIn.email)
       : normalizeEmail(input.accountEmail);
 
-    // The cap looks only at the requester's own reply address, so it says nothing about accounts.
-    const unresolved = await this.tickets
-      .createQueryBuilder('t')
-      .where('t.reply_email = :replyEmail', { replyEmail })
-      .andWhere("t.status <> 'closed'")
-      .getCount();
-    if (unresolved >= MAX_UNRESOLVED_PER_REPLY_EMAIL) {
-      throw new AppError(ErrorCode.RATE_LIMITED, TOO_MANY_OPEN);
-    }
-
     // The lookup runs only when signed out, but never changes what the caller is told.
     let userId: string | null = signedIn?.id ?? null;
     if (!signedIn) {
@@ -107,6 +97,20 @@ export class SupportService implements ISupport {
       const reference = generateReference();
       try {
         await this.db.transaction(async (manager) => {
+          // One request per reply address at a time, so two at once cannot both pass the cap.
+          // The whole transaction reruns on a reference clash, so the lock and count rerun too.
+          // The cap looks only at the requester's own reply address: it says nothing about accounts.
+          await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [replyEmail]);
+          const unresolved = await manager
+            .createQueryBuilder(SupportTicketEntity, 't')
+            .where('t.reply_email = :replyEmail', { replyEmail })
+            .andWhere("t.status <> 'closed'")
+            .getCount();
+          if (unresolved >= MAX_UNRESOLVED_PER_REPLY_EMAIL) {
+            throw new AppError(ErrorCode.RATE_LIMITED, TOO_MANY_OPEN);
+          }
+          // One time source (the clock) for every timestamp, so a fake clock stays consistent.
+          const now = this.clock.now();
           const ticket = await manager.save(
             manager.create(SupportTicketEntity, {
               reference,
@@ -119,7 +123,9 @@ export class SupportService implements ISupport {
               sentSignedIn: signedIn !== undefined,
               closedAt: null,
               lastEmailError: null,
-              lastMessageAt: this.clock.now(),
+              lastMessageAt: now,
+              createdAt: now,
+              updatedAt: now,
             }),
           );
           await manager.save(
@@ -128,6 +134,7 @@ export class SupportService implements ISupport {
               author: 'requester',
               staffUserId: null,
               body: message,
+              createdAt: now,
             }),
           );
         });
@@ -160,18 +167,21 @@ export class SupportService implements ISupport {
       if (!ticket || !isLinkUsable(ticket, this.clock.now())) {
         throw AppError.notFound(INVALID_LINK);
       }
+      // One time source (the clock) for the message and the ticket.
+      const now = this.clock.now();
       await manager.save(
         manager.create(SupportMessageEntity, {
           ticketId: ticket.id,
           author: 'requester',
           staffUserId: null,
           body,
+          createdAt: now,
         }),
       );
       await manager.update(SupportTicketEntity, ticket.id, {
         status: 'open',
         closedAt: null,
-        lastMessageAt: this.clock.now(),
+        lastMessageAt: now,
       });
       const updated = await manager.findOneByOrFail(SupportTicketEntity, { id: ticket.id });
       const rows = await manager.find(SupportMessageEntity, {
@@ -185,10 +195,10 @@ export class SupportService implements ISupport {
   // ================================================================ staff (next task)
 
   listTickets(_filter: SupportListFilter): Promise<SupportTicketRow[]> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
   getTicket(_id: string): Promise<SupportTicketDetail> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
   reply(
     _staffUserId: string,
@@ -196,16 +206,16 @@ export class SupportService implements ISupport {
     _message: string,
     _close: boolean,
   ): Promise<SupportTicketDetail> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
   close(_staffUserId: string, _id: string): Promise<SupportTicketDetail> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
   reopen(_staffUserId: string, _id: string): Promise<SupportTicketDetail> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
   resendEmail(_staffUserId: string, _id: string): Promise<SupportTicketDetail> {
-    throw this.staffNotReady();
+    return Promise.reject(this.staffNotReady());
   }
 
   // ================================================================ helpers
@@ -258,10 +268,15 @@ export class SupportService implements ISupport {
     try {
       await this.email.send(confirmationEmail({ to, reference, message, link }));
     } catch (err) {
-      if (!(err instanceof AdapterUnavailableError)) throw err;
-      error = `E-mail could not be sent (${err.reason})`.slice(0, 255);
-      this.logger.warn({ reference, reason: err.reason }, 'Support e-mail not sent');
+      // The ticket is already saved: whatever goes wrong here, the caller still gets the reference.
+      const reason = err instanceof AdapterUnavailableError ? err.reason : 'unexpected error';
+      error = `E-mail could not be sent (${reason})`.slice(0, 255);
+      this.logger.warn({ reference, reason }, 'Support e-mail not sent');
     }
-    await this.tickets.update({ reference }, { lastEmailError: error });
+    try {
+      await this.tickets.update({ reference }, { lastEmailError: error });
+    } catch {
+      this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
+    }
   }
 }
