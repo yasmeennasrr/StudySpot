@@ -60,9 +60,9 @@ bool isProtected(String location) =>
 ///     /venues/:id, /rewards/coupons/:id, /signin, /register, /account/edit,
 ///     /preferences, /location, /presence, /presence/respond, /receipt/:token
 ///
-///   Receipt QR (PB-22): the phone camera opens <backend>/receipt/<token>; the
-///   OS hands it to the app (app link or studyspot://open/receipt/<token>) as
-///   /receipt/<token>. A first launch goes through the terms and permission
+///   Receipt QR (PB-22): the phone camera opens {backend}/receipt/{token}; the
+///   OS hands it to the app (app link or studyspot://open/receipt/{token}) as
+///   /receipt/{token}. A first launch goes through the terms and permission
 ///   screens and sign-in, and still ends on that receipt.
 ///
 ///   A protected screen sends a visitor to /signin?from=..., and signing in
