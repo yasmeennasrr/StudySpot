@@ -22,6 +22,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { PresenceModule } from './modules/presence/presence.module';
 import { QrCodesModule } from './modules/qr-codes/qr-codes.module';
 import { RewardsModule } from './modules/rewards/rewards.module';
+import { SupportModule } from './modules/support/support.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { StudyMatchModule } from './modules/studymatch/studymatch.module';
 import { SurveysModule } from './modules/surveys/surveys.module';
@@ -69,6 +70,7 @@ import { VenuesModule } from './modules/venues/venues.module';
     SurveysModule,
     QrCodesModule,
     RewardsModule,
+    SupportModule,
     StudyMatchModule,
     AudioModule,
     NotificationsModule,

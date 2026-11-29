@@ -4,11 +4,11 @@
 
 ## Summary
 
-**365** test cases: **350** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**373** test cases: **358** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 110 | 105 | 1 | 4 | 110 |
+| M1 | 118 | 113 | 1 | 4 | 118 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 121 |
+| Integration | 129 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110 | Unit, Integration | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118 | Unit, Integration | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -584,6 +584,14 @@
 | TC-M1-108 | SUP (support design 2026-11-29) | Use-case based + boundary value analysis | Unit | pass | `backend/test/unit/support.rules.spec.ts` |
 | TC-M1-109 | SUP (support design 2026-11-29) | Use-case based | Integration | pass | `backend/test/int/support.int-spec.ts` |
 | TC-M1-110 | SUP (support design 2026-11-29) | Boundary value analysis + error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-111 | SUP (support design 2026-11-29) | Use-case based | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-112 | SUP (support design 2026-11-29) | Use-case based | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-113 | SUP (support design 2026-11-29) | Use-case based + state transition | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-114 | SUP (support design 2026-11-29) | Boundary value analysis + error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-115 | SUP (support design 2026-11-29) | Boundary value analysis | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-116 | SUP (support design 2026-11-29) | Use-case based + error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-117 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-118 | SUP (support design 2026-11-29) | Boundary value analysis + equivalence partitioning | Integration | pass | `backend/test/int/support.int-spec.ts` |
 
 ## Sheet problems
 

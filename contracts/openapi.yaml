@@ -36,6 +36,8 @@ tags:
       Points and coupons. Owner M6 (backend and screens). PB-24 to PB-27, PB-38. UC-09, UC-13, UC-14.
       Points come from surveys (awarded by the backend after a survey is stored, never by a call
       from the app). Coupon codes are XXXX-XXXX; a coupon is issued -> active (5 minutes) -> expired.
+  - name: support
+    description: Support requests from people who cannot sign in, and their private link page (design 2026-11-29).
   - name: receipts
     description: |
       Receipt QR surveys. Owner M6 (backend and screens). PB-21, PB-22, PB-23, PB-35. UC-09, UC-16, UC-18.
@@ -1135,6 +1137,79 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/CouponExpired' }
 
+  /support/tickets:
+    post:
+      tags: [support]
+      summary: Send a support request, signed in or not (design 2026-11-29)
+      description: |
+        Public. An optional Bearer token is accepted: when valid, the account e-mail is forced to that
+        account's e-mail and the ticket is marked as sent while signed in; an invalid, expired or
+        suspended-account token is ignored (the request is treated as signed out). The answer is the same
+        whether or not an account exists for accountEmail. The confirmation e-mail goes to replyEmail with
+        the private link. At most 5 requests per client per 10 minutes (SUPPORT_CREATE_LIMIT) and 3
+        unresolved tickets per replyEmail (429 RATE_LIMITED). If the e-mail cannot be sent the ticket is
+        still created.
+      operationId: createSupportTicket
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSupportTicket' }
+      responses:
+        '201':
+          description: The request was saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicketCreated' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /support/by-token/{token}:
+    get:
+      tags: [support]
+      summary: The conversation behind a support link (design 2026-11-29)
+      description: |
+        Used by the private page at /support/#t=<token>. Shows no e-mail address, staff name or account
+        data. A closed ticket's link keeps working for 30 days after it was closed.
+      operationId: getSupportThread
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/ActivationToken' }
+      responses:
+        '200':
+          description: The conversation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportThread' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /support/by-token/{token}/messages:
+    post:
+      tags: [support]
+      summary: Add a message to a support conversation from its link (design 2026-11-29)
+      description: |
+        Sets the ticket to open again (also when it was answered or closed). No e-mail is sent.
+        At most 10 per client per 10 minutes.
+      operationId: addSupportMessage
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/ActivationToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportMessageInput' }
+      responses:
+        '200':
+          description: The conversation with the new message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportThread' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
   /venue/receipt-codes:
     post:
       tags: [receipts]
@@ -1467,6 +1542,45 @@ components:
           schema: { $ref: '#/components/schemas/ErrorBody' }
 
   schemas:
+    SupportTopic:
+      type: string
+      enum: [account_suspended, sign_in, other]
+    CreateSupportTicket:
+      type: object
+      required: [topic, accountEmail, replyEmail, message]
+      properties:
+        topic: { $ref: '#/components/schemas/SupportTopic' }
+        accountEmail: { type: string, format: email, maxLength: 254, description: The account the request is about (ignored when signed in) }
+        replyEmail: { type: string, format: email, maxLength: 254, description: Where the answers are sent }
+        message: { type: string, minLength: 1, maxLength: 2000, description: Trimmed before it is checked }
+    SupportTicketCreated:
+      type: object
+      required: [reference]
+      properties:
+        reference: { type: string, pattern: '^SUP-[2-9A-HJKMNP-Z]{6}$', example: SUP-7K4Q2M }
+    SupportMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000, description: Trimmed before it is checked }
+    SupportThread:
+      type: object
+      required: [reference, topic, status, createdAt, messages]
+      properties:
+        reference: { type: string, example: SUP-7K4Q2M }
+        topic: { $ref: '#/components/schemas/SupportTopic' }
+        status: { type: string, enum: [open, answered, closed] }
+        createdAt: { type: string, format: date-time }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [author, body, createdAt]
+            properties:
+              author: { type: string, enum: [requester, staff] }
+              body: { type: string }
+              createdAt: { type: string, format: date-time }
+
     ErrorCode:
       type: string
       enum: [INVALID_INPUT, NOT_FOUND, NOT_ALLOWED, UNAVAILABLE, UNAUTHENTICATED, CONFLICT, RATE_LIMITED, NOT_IMPLEMENTED, INTERNAL]
