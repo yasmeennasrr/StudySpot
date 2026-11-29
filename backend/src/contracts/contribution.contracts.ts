@@ -78,10 +78,28 @@ export interface ReceiptCodeView {
   expiresAt: string | null;
 }
 
-/** QR receipt check-in (SRS 3.12). State pattern on the code's life cycle. */
+/** A new one-time receipt code (PB-21). The venue prints `link` as a QR code. */
+export interface CreatedReceiptCode {
+  token: string;
+  link: string;
+  venueId: string;
+  createdAt: string;
+  /** Unscanned codes expire 24 hours after creation (QR-009). */
+  expiresAt: string;
+}
+
+/**
+ * QR receipt check-in (SRS 3.12). State pattern on the code's life cycle:
+ * unused -> scanned (bound to the first student, 10-minute window) -> used | expired.
+ * Failures carry details.reason: RECEIPT_INVALID, RECEIPT_EXPIRED, RECEIPT_USED,
+ * RECEIPT_CLAIMED (another account), RECEIPT_NOT_SCANNED, VENUE_UNAVAILABLE.
+ */
 export interface IReceiptCodes {
-  create(venueId: string): Promise<{ token: string; link: string }>;
+  /** `apiKeyId`: the venue API key that asked for the code, kept for the audit trail. */
+  create(venueId: string, apiKeyId?: string | null): Promise<CreatedReceiptCode>;
+  /** Binds the code to this user on the first scan; the same user may open it again. */
   scan(token: string, userId: string): Promise<ReceiptCodeView>;
+  /** Only the bound user, once, within 10 minutes of the first scan (QR-006..QR-008). */
   submitSurvey(token: string, userId: string, answers: SurveyAnswers): Promise<StoredSurvey>;
   expireStale(): Promise<number>;
 }
