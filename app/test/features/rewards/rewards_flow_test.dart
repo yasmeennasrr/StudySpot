@@ -31,6 +31,9 @@ void main() {
     expect(find.text('Today: 30 of 100 points from surveys'), findsOneWidget);
 
     final offer = w.api.couponOffers.first; // 30 points
+    // The receipt-code card (PB-22) sits above the offers: scroll to the button first.
+    await tester.ensureVisible(find.byKey(Key('redeem_${offer.id}')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('redeem_${offer.id}')));
     await tester.pumpAndSettle();
     expect(find.text('Redeem 30 points?'), findsOneWidget);
@@ -43,6 +46,8 @@ void main() {
     expect(find.byKey(Key('coupon_${coupon.id}')), findsOneWidget);
     expect(find.text('My coupons (1)'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(Key('coupon_${coupon.id}')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('coupon_${coupon.id}')));
     await tester.pumpAndSettle();
     expect(find.text(coupon.code), findsOneWidget);

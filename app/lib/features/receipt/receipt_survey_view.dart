@@ -59,6 +59,9 @@ class _ReceiptSurveyViewState extends State<ReceiptSurveyView> {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ReceiptSurveyViewModel>(
+      // A second receipt link while this screen is open keeps the same route, so
+      // a new token must start over with its own view model (QR-006).
+      key: ValueKey(widget.token),
       create: (context) => ReceiptSurveyViewModel(
         api: AppScope.of(context).api,
         token: widget.token,
