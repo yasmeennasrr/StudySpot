@@ -367,4 +367,14 @@ describe('Staff Console and staff sign-in on a real database (integration)', () 
       (await api().get('/api/v1/staff/security-log').set('Authorization', moderator)).status,
     ).toBe(403);
   });
+
+  it('TC-M1-135 the Support console page is served, for administrators only, and never uses innerHTML (SUP)', async () => {
+    const page = await api().get('/console/pages/support.js');
+    expect(page.status).toBe(200);
+    expect(page.text).not.toContain('innerHTML');
+    expect(page.text).toMatch(/id:\s*'support'[^}]*roles:\s*\['admin'\]/);
+    const shell = await api().get('/console/');
+    expect(shell.status).toBe(200);
+    expect(shell.text).toContain('pages/support.js');
+  });
 });
