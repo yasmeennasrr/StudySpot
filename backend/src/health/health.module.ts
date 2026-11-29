@@ -1,4 +1,5 @@
 import { Controller, Get, Module, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { DataSource } from 'typeorm';
@@ -39,5 +40,21 @@ export class HealthController {
   }
 }
 
-@Module({ controllers: [HealthController] })
+/**
+ * GET /api/v1/app-link. Public. Where the StudySpot web app runs (APP_WEB_URL), or null.
+ * The Staff Console uses it for its "Back to the StudySpot app" link (M1).
+ */
+@Controller('app-link')
+export class AppLinkController {
+  constructor(private readonly env: ConfigService) {}
+
+  @Get()
+  @SkipThrottle()
+  get(): { appWebUrl: string | null } {
+    const url = String(this.env.get('APP_WEB_URL', '') ?? '').replace(/\/+$/, '');
+    return { appWebUrl: url || null };
+  }
+}
+
+@Module({ controllers: [HealthController, AppLinkController] })
 export class HealthModule {}
