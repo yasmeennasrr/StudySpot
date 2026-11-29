@@ -12,12 +12,14 @@ import '../../features/permissions/location_view.dart';
 import '../../features/permissions/presence_prompt_view.dart';
 import '../../features/permissions/presence_response_view.dart';
 import '../../features/preferences/view.dart';
+import '../../features/receipt/receipt_survey_view.dart';
 import '../../features/rewards/coupon_view.dart';
 import '../../features/rewards/rewards_view.dart';
 import '../../features/search/search_view.dart';
 import '../../features/studymatch/studymatch_view.dart';
 import '../../features/venue_details/details_view.dart';
 import '../layout/breakpoints.dart';
+import '../models/receipt.dart';
 import '../services.dart';
 import '../widgets/readable_width.dart';
 import 'app_shell.dart';
@@ -32,8 +34,10 @@ const protectedRoutes = {
   '/studymatch',
 };
 
-/// Protected screens with an id in the path, e.g. one coupon (PB-27).
-const protectedPrefixes = {'/rewards/coupons/'};
+/// Protected screens with an id in the path, e.g. one coupon (PB-27), or a
+/// receipt survey opened from the receipt QR link (PB-22): signing in first
+/// returns the student to the same receipt.
+const protectedPrefixes = {'/rewards/coupons/', '/receipt/'};
 
 bool isProtected(String location) =>
     protectedRoutes.contains(location) ||
@@ -54,7 +58,12 @@ bool isProtected(String location) =>
 ///
 ///   Task screens open on top, full screen, with a back arrow:
 ///     /venues/:id, /rewards/coupons/:id, /signin, /register, /account/edit,
-///     /preferences, /location, /presence, /presence/respond
+///     /preferences, /location, /presence, /presence/respond, /receipt/:token
+///
+///   Receipt QR (PB-22): the phone camera opens <backend>/receipt/<token>; the
+///   OS hands it to the app (app link or studyspot://open/receipt/<token>) as
+///   /receipt/<token>. A first launch goes through the terms and permission
+///   screens and sign-in, and still ends on that receipt.
 ///
 ///   A protected screen sends a visitor to /signin?from=..., and signing in
 ///   returns them to it. On wide screens every page keeps a readable width.
@@ -213,6 +222,13 @@ GoRouter buildRouter(
             readable(VenueDetailsView(venueId: state.pathParameters['id']!)),
       ),
       GoRoute(
+        path: '/receipt/:token',
+        builder: (context, state) => readable(
+          ReceiptSurveyView(token: state.pathParameters['token']!),
+          formMaxWidth,
+        ),
+      ),
+      GoRoute(
         path: '/rewards/coupons/:id',
         builder: (context, state) => readable(
           CouponView(couponId: state.pathParameters['id']!),
@@ -233,7 +249,10 @@ String? appRedirect(
   bool simulatedPresenceResponse = false,
 }) {
   final flags = services.flags;
-  final onboardingTarget = _safeOnboardingTarget(next);
+  // A receipt link opened on a first launch is kept through onboarding (PB-22).
+  final onboardingTarget = _safeOnboardingTarget(
+    next ?? (isReceiptRoute(location) ? location : null),
+  );
 
   if (location == '/welcome') {
     return services.session.isSignedIn ? '/home' : null;
@@ -264,7 +283,8 @@ String? appRedirect(
 }
 
 String _safeOnboardingTarget(String? target) =>
-    const {'/home', '/signin', '/register'}.contains(target)
+    const {'/home', '/signin', '/register'}.contains(target) ||
+        (target != null && isReceiptRoute(target))
     ? target!
     : '/home';
 
