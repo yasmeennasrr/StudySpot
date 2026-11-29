@@ -4,11 +4,11 @@
 
 ## Summary
 
-**353** test cases: **342** pass, **2** fail, **9** not run yet. They cover **177** requirement IDs.
+**354** test cases: **343** pass, **2** fail, **9** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 98 | 97 | 1 | 0 | 98 |
+| M1 | 99 | 98 | 1 | 0 | 99 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 116 |
+| Integration | 117 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
@@ -111,8 +111,8 @@
 | FR-034 | TC-M4-17, TC-M4-19, TC-M4-23 | Unit, Integration, Unit (app) | ✅ all pass |
 | FR-035 | TC-M1-59, TC-M1-61, TC-M1-63, TC-M1-64, TC-M1-65, TC-M1-66, TC-M1-73, TC-M1-75 | Unit, Integration | ✅ all pass |
 | FR-036 | TC-M4-24, TC-M4-26 | Unit, Integration | ✅ all pass |
-| FR-037 | TC-M4-24, TC-M4-26 | Unit, Integration | ✅ all pass |
-| FR-038 | TC-M2-08, TC-M2-09, TC-M4-25, TC-M4-26, TC-M1-62, TC-M1-65 | Unit, Integration | ✅ all pass |
+| FR-037 | TC-M4-24, TC-M4-26, TC-M1-99 | Unit, Integration | ✅ all pass |
+| FR-038 | TC-M2-08, TC-M2-09, TC-M4-25, TC-M4-26, TC-M1-62, TC-M1-65, TC-M1-99 | Unit, Integration | ✅ all pass |
 | FR-039 | TC-M1-19, TC-M1-21, TC-M1-70, TC-M1-71, TC-M1-72, TC-M1-73 | Unit, Integration | ✅ all pass |
 | FR-040 | TC-M1-70, TC-M1-72, TC-M1-80 | Unit, Integration | ✅ all pass |
 | FR-041 | TC-M1-75 | Integration | ✅ all pass |
@@ -502,6 +502,7 @@
 | TC-M1-96 | FR-012, FR-016, FR-026, DATA-007 | Inspection and equivalence partitioning | Unit | pass | `backend/test/unit/seed-reviews.spec.ts` |
 | TC-M1-97 | FR-009, FR-012, FR-013 | Boundary value analysis (more places than one search page) | Integration | pass | `backend/test/int/venues-browse.int-spec.ts` |
 | TC-M1-98 | FR-012, FR-026, FR-029 | Use-case based | Integration | pass | `backend/test/int/reviews-moderation.int-spec.ts` |
+| TC-M1-99 | FR-037, FR-038 | Equivalence partitioning | Integration | pass | `backend/test/int/staff-accounts.int-spec.ts` |
 | TC-M6-13 | RWD-002, CON-004 | Equivalence partitioning (answers per category) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-14 | RWD-016 | Boundary value analysis | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-15 | SEC-012 | Equivalence partitioning + boundary (all-0 and all-1 bits) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |

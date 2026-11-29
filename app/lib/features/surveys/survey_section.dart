@@ -41,8 +41,15 @@ class VenueSurveySection extends StatelessWidget {
               builder: (_) => SurveySheet(repository: repository, venueId: venueId),
             );
             if (saved == null || !context.mounted) return;
+            // Say whether it earned points, and if not, why (e.g. not at the venue).
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Thanks! Your survey was saved.')),
+              SnackBar(
+                content: Text(
+                  saved.pointsAwarded > 0
+                      ? 'Thanks! You earned ${saved.pointsAwarded == 1 ? '1 point' : '${saved.pointsAwarded} points'}.'
+                      : saved.noPointsReason ?? 'Thanks! Your survey was saved.',
+                ),
+              ),
             );
             await onChanged();
           },
