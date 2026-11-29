@@ -4,11 +4,11 @@
 
 ## Summary
 
-**354** test cases: **343** pass, **2** fail, **9** not run yet. They cover **177** requirement IDs.
+**359** test cases: **344** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 99 | 98 | 1 | 0 | 99 |
+| M1 | 104 | 99 | 1 | 4 | 104 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,13 +19,14 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 117 |
+| Integration | 118 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
 | Unit | 191 |
 | Unit (app) | 13 |
 | Widget | 16 |
+| Widget (app) | 4 |
 
 ## Requirement → test cases
 
@@ -82,7 +83,7 @@
 | EIR-014 | TC-M6-71, TC-M6-80 | Integration, System | ⏳ 1 not run |
 | EIR-015 | TC-M2-26, TC-M2-28, TC-M2-29, TC-M2-30, TC-M2-31, TC-M2-32, TC-M2-33, TC-M2-34, TC-M2-48, TC-M2-75, TC-M1-76, TC-M1-84 | Unit, Integration | ✅ all pass |
 | FR-001 | TC-M2-01, TC-M2-03, TC-M2-04, TC-M5-02, TC-M5-03, TC-M5-04, TC-M5-05, TC-M5-06 | Unit | ✅ all pass |
-| FR-002 | TC-M2-06, TC-M2-07, TC-M5-07 | Unit, Integration | ✅ all pass |
+| FR-002 | TC-M2-06, TC-M2-07, TC-M5-07, TC-M1-101, TC-M1-102, TC-M1-103, TC-M1-104 | Unit, Integration, Widget (app) | ⏳ 4 not run |
 | FR-003 | TC-M2-12, TC-M5-08 | Unit | ✅ all pass |
 | FR-004 | TC-M5-09, TC-M5-10 | Unit | ✅ all pass |
 | FR-005 | TC-M2-15, TC-M2-16, TC-M2-17, TC-M2-18, TC-M2-19, TC-M2-20, TC-M2-21, TC-M2-22, TC-M2-23, TC-M2-24, TC-M2-25 | Unit, Integration, Widget | ✅ all pass |
@@ -109,7 +110,7 @@
 | FR-027 | TC-M1-46, TC-M1-47, TC-M1-50, TC-M1-51, TC-M5-14, TC-M5-16 | Unit, Integration | ✅ all pass |
 | FR-029 | TC-M4-14, TC-M4-15, TC-M4-20, TC-M4-21, TC-M1-98 | Integration | ✅ all pass |
 | FR-034 | TC-M4-17, TC-M4-19, TC-M4-23 | Unit, Integration, Unit (app) | ✅ all pass |
-| FR-035 | TC-M1-59, TC-M1-61, TC-M1-63, TC-M1-64, TC-M1-65, TC-M1-66, TC-M1-73, TC-M1-75 | Unit, Integration | ✅ all pass |
+| FR-035 | TC-M1-59, TC-M1-61, TC-M1-63, TC-M1-64, TC-M1-65, TC-M1-66, TC-M1-73, TC-M1-75, TC-M1-101, TC-M1-102, TC-M1-104 | Unit, Integration, Widget (app) | ⏳ 3 not run |
 | FR-036 | TC-M4-24, TC-M4-26 | Unit, Integration | ✅ all pass |
 | FR-037 | TC-M4-24, TC-M4-26, TC-M1-99 | Unit, Integration | ✅ all pass |
 | FR-038 | TC-M2-08, TC-M2-09, TC-M4-25, TC-M4-26, TC-M1-62, TC-M1-65, TC-M1-99 | Unit, Integration | ✅ all pass |
@@ -117,8 +118,8 @@
 | FR-040 | TC-M1-70, TC-M1-72, TC-M1-80 | Unit, Integration | ✅ all pass |
 | FR-041 | TC-M1-75 | Integration | ✅ all pass |
 | FR-042 | TC-M1-74 | Integration | ✅ all pass |
-| FR-043 | TC-M6-59, TC-M6-60 | Integration | ✅ all pass |
-| FR-044 | TC-M4-20, TC-M4-24, TC-M4-25, TC-M4-26, TC-M1-59, TC-M1-66, TC-M1-72, TC-M6-59 | Integration, Unit | ✅ all pass |
+| FR-043 | TC-M1-100, TC-M6-59, TC-M6-60 | Integration | ✅ all pass |
+| FR-044 | TC-M4-20, TC-M4-24, TC-M4-25, TC-M4-26, TC-M1-59, TC-M1-66, TC-M1-72, TC-M1-100, TC-M6-59 | Integration, Unit | ✅ all pass |
 | PERF-001 | TC-M1-90 | Performance | ✅ all pass |
 | PERF-002 | TC-M1-91 | Performance | ✅ all pass |
 | PERF-003 | TC-M2-46, TC-M2-53, TC-M2-73, TC-M1-94 | Unit, Integration | ✅ all pass |
@@ -133,8 +134,8 @@
 | PRIV-013 | TC-M1-24, TC-M4-13, TC-M6-35 | Unit, Integration | ✅ all pass |
 | PRIV-014 | TC-M4-14, TC-M4-20 | Integration | ✅ all pass |
 | PRIV-016 | TC-M1-23 | Unit | ✅ all pass |
-| QR-001 | TC-M6-62 | Integration | ✅ all pass |
-| QR-002 | TC-M6-62, TC-M6-80 | Integration, System | ⏳ 1 not run |
+| QR-001 | TC-M1-100, TC-M6-62 | Integration | ✅ all pass |
+| QR-002 | TC-M1-100, TC-M6-62, TC-M6-80 | Integration, System | ⏳ 1 not run |
 | QR-003 | TC-M6-65, TC-M6-71, TC-M6-74, TC-M6-78, TC-M6-79, TC-M6-80 | Integration, Unit (app), Widget, System | ⏳ 4 not run |
 | QR-004 | TC-M6-65, TC-M6-75, TC-M6-78 | Integration, Unit (app), Widget | ⏳ 2 not run |
 | QR-005 | TC-M6-65, TC-M6-75, TC-M6-78 | Integration, Unit (app), Widget | ⏳ 2 not run |
@@ -189,7 +190,7 @@
 | SEC-010 | TC-M1-14, TC-M1-29, TC-M2-07, TC-M1-60, TC-M1-61, TC-M1-67, TC-M1-75 | API layer, Integration, Unit | ✅ all pass |
 | SEC-011 | TC-M6-59, TC-M6-61, TC-M6-63, TC-M6-72 | Integration, Unit | ✅ all pass |
 | SEC-012 | TC-M6-15, TC-M6-30, TC-M6-62, TC-M6-72 | Unit, Integration | ✅ all pass |
-| SEC-013 | TC-M1-04, TC-M1-17, TC-M1-67, TC-M6-64 | Unit, API layer, Integration | ✅ all pass |
+| SEC-013 | TC-M1-04, TC-M1-17, TC-M1-67, TC-M1-100, TC-M6-64 | Unit, API layer, Integration | ✅ all pass |
 | SEN-001 | TC-M2-69, TC-M5-11 | Unit | ✅ all pass |
 | SEN-002 | TC-M2-56, TC-M2-69, TC-M2-70, TC-M2-71 | Unit | ✅ all pass |
 | SEN-004 | TC-M1-87 | Unit (app) | ✅ all pass |
@@ -503,6 +504,11 @@
 | TC-M1-97 | FR-009, FR-012, FR-013 | Boundary value analysis (more places than one search page) | Integration | pass | `backend/test/int/venues-browse.int-spec.ts` |
 | TC-M1-98 | FR-012, FR-026, FR-029 | Use-case based | Integration | pass | `backend/test/int/reviews-moderation.int-spec.ts` |
 | TC-M1-99 | FR-037, FR-038 | Equivalence partitioning | Integration | pass | `backend/test/int/staff-accounts.int-spec.ts` |
+| TC-M1-100 | FR-043, QR-001, QR-002, SEC-013, FR-044 | Use-case based and equivalence partitioning | Integration | pass | `backend/test/int/receipt-codes.int-spec.ts` |
+| TC-M1-101 | FR-002, FR-035 | Use-case based | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
+| TC-M1-102 | FR-002, FR-035 | Use-case based | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
+| TC-M1-103 | FR-002 | Equivalence partitioning | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
+| TC-M1-104 | FR-002, FR-035 | Use-case based | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
 | TC-M6-13 | RWD-002, CON-004 | Equivalence partitioning (answers per category) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-14 | RWD-016 | Boundary value analysis | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-15 | SEC-012 | Equivalence partitioning + boundary (all-0 and all-1 bits) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |

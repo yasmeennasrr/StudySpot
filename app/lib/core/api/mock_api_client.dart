@@ -21,6 +21,12 @@ class MockApiClient extends ApiClient {
 
   /// Registered accounts: e-mail (lower case) -> password.
   final Map<String, String> accounts = {'dev@studyspot.test': 'devpass123'};
+
+  /// Staff roles: e-mail (lower case) -> 'admin' or 'moderator'. Others are users.
+  final Map<String, String> roles = {};
+
+  /// Staff Console sign-ins (M1 one sign-in), for tests.
+  int staffSignInCalls = 0;
   final Map<String, String> displayNames = {'dev@studyspot.test': 'Dev User'};
   Preferences preferences = Preferences.empty;
   /// Tests may replace a venue (for example to give it a photo).
@@ -153,7 +159,7 @@ class MockApiClient extends ApiClient {
       id: '00000000-0000-4000-8000-000000000001',
       email: email,
       displayName: displayNames[email] ?? email,
-      role: 'user',
+      role: roles[email] ?? 'user',
     ),
   );
 
@@ -200,6 +206,31 @@ class MockApiClient extends ApiClient {
     }
     signedInEmail = key;
     return _tokensFor(key);
+  }
+
+  @override
+  Future<String> staffSignIn({
+    required String email,
+    required String password,
+  }) async {
+    await _step();
+    staffSignInCalls++;
+    final key = email.trim().toLowerCase();
+    if (accounts[key] != password) {
+      throw const ApiError(
+        code: 'UNAUTHENTICATED',
+        statusCode: 401,
+        message: 'E-mail or password is wrong. Please try again.',
+      );
+    }
+    if (roles[key] == null) {
+      throw const ApiError(
+        code: 'NOT_ALLOWED',
+        statusCode: 403,
+        message: 'This account is not a staff account.',
+      );
+    }
+    return 'mock-staff-$key';
   }
 
   @override

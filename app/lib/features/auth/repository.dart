@@ -24,8 +24,20 @@ class AuthRepository {
 
   Future<void> signIn({required String email, required String password}) async {
     final tokens = await _api.login(email: email.trim(), password: password);
+    final role = tokens.user.role;
+    _session.staffChoicePending = role == 'admin' || role == 'moderator';
     await _session.signIn(tokens);
   }
+
+  /// The signed-in account's role: user, admin or moderator.
+  String? get currentRole => _session.user?.role;
+
+  /// Ends the staff choice (M1): the router may now leave the sign-in screen.
+  void finishStaffChoice() => _session.staffChoicePending = false;
+
+  /// M1: a Staff Console token for the staff member who just signed in.
+  Future<String> staffSignIn({required String email, required String password}) =>
+      _api.staffSignIn(email: email.trim(), password: password);
 
   Future<void> signOut() => _session.signOut();
 

@@ -20,6 +20,11 @@ class Session extends ViewModel {
   /// Shown once on the sign-in screen after the backend ended the session.
   String? expiredMessage;
 
+  /// M1 one sign-in: true while a staff member who just signed in chooses
+  /// between the app and the Staff Console, so the router keeps them on the
+  /// sign-in screen until they have chosen. Never stored.
+  bool staffChoicePending = false;
+
   bool get isSignedIn => _signedIn;
 
   /// At start-up: signed in if a token is stored from last time.

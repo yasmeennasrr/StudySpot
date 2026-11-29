@@ -33,6 +33,12 @@ abstract class ApiClient {
   });
   Future<AuthTokens> login({required String email, required String password});
 
+  /// POST /staff/session (PB-32): checks the password again and the staff role,
+  /// and returns a 15-minute Staff Console token. M1: lets an administrator or
+  /// moderator go from the app's sign-in to the console without a second sign-in.
+  /// A student account gets 403.
+  Future<String> staffSignIn({required String email, required String password});
+
   /// Swaps a refresh token for new tokens; the old refresh token stops working.
   Future<AuthTokens> refresh(String refreshToken);
   Future<void> logout(String refreshToken);

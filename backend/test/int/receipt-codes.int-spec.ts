@@ -535,6 +535,32 @@ describe('Receipt codes and venue API keys on a real database (integration)', ()
     expect((await submit(token, s.auth, { wifi: 'good' })).status).toBe(201);
   });
 
+  it('TC-M1-100 an administrator creates a receipt QR from the Staff Console without the venue key; it works like any code and is logged; others cannot', async () => {
+    const adminAuth = await staff(ADMIN.email);
+    const create = (venueId: string, auth: string) =>
+      api().post(`/api/v1/staff/venues/${venueId}/receipt-codes`).set('Authorization', auth);
+    const res = await create(DOKKI, adminAuth);
+    expect(res.status).toBe(201);
+    expect(res.body.token).toMatch(TOKEN);
+    expect(res.body.venueId).toBe(DOKKI);
+    expect(res.body.link).toContain(`/receipt/${res.body.token}`);
+    expect(await code(res.body.token)).toMatchObject({ status: 'unused', api_key_id: null });
+
+    // A student scans and answers it like a code from a till.
+    const s = await student();
+    expect((await scan(res.body.token, s.auth)).status).toBe(200);
+    expect((await submit(res.body.token, s.auth)).status).toBe(201);
+
+    const logged = await auditRows('receipt_code.created');
+    expect(logged.at(-1)).toMatchObject({ action: 'receipt_code.created', target: DOKKI });
+    expect(JSON.stringify(logged)).not.toContain(res.body.token);
+
+    expect((await create(DOKKI, await staff(MOD.email))).status).toBe(403);
+    expect((await create(DOKKI, s.auth)).status).toBe(401);
+    expect((await create(CLOSED_VENUE, adminAuth)).status).toBeGreaterThanOrEqual(400);
+    expect((await create('not-a-uuid', adminAuth)).status).toBe(400);
+  });
+
   it('TC-M6-71 the receipt link page offers the app and the web app without claiming the code; the generator page and console page are served with no inline script (QR-003, EIR-014, DC-007)', async () => {
     const key = await issueKey(ZAMALEK);
     const token = await newCode(key);

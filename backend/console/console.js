@@ -294,6 +294,18 @@
     renderLayout(page);
   }
 
+  /** When a staff token expires, read from its own "exp" claim (15 minutes after sign-in). */
+  function expiryOf(token) {
+    try {
+      const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const exp = JSON.parse(atob(part + '='.repeat((4 - (part.length % 4)) % 4))).exp;
+      if (typeof exp === 'number') return new Date(exp * 1000).toISOString();
+    } catch {
+      /* not a JWT: fall back below */
+    }
+    return new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  }
+
   // ------------------------------------------------------------------- public
   window.StaffConsole = {
     /**
@@ -305,6 +317,24 @@
     },
     h,
     async start() {
+      // M1: one sign-in. The app signs a staff member in to the Staff API with the password
+      // they just typed (POST /staff/session) and opens /console/#handoff=<staffToken>. The
+      // token is in the fragment, so it never reaches a server log; it is checked, kept for
+      // this tab like any console sign-in, and removed from the address bar and history.
+      const handoff = new URLSearchParams(location.hash.replace(/^#/, '')).get('handoff');
+      if (handoff) {
+        history.replaceState(null, '', location.pathname + location.search);
+        try {
+          const me = await raw('GET', '/staff/session', undefined, handoff);
+          save({
+            staffToken: handoff,
+            expiresAt: expiryOf(handoff),
+            user: { id: me.id, email: me.email, displayName: me.displayName, role: me.role },
+          });
+        } catch {
+          save(null); // expired or not a staff token: the normal sign-in form appears
+        }
+      }
       window.addEventListener('hashchange', route);
       // A session restored from this tab may have ended: check it before showing pages.
       if (session) {
