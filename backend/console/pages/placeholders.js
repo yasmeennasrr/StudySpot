@@ -10,7 +10,7 @@
       h('div', { class: 'empty' }, `This page arrives with ${story}.`),
     );
   };
-  const C = window.StaffConsole;
-  C.registerPage({ id: 'venues', title: 'Venues and API keys', story: 'PB-35', roles: ['admin'],
-    render: soon('PB-35', 'Venues and API keys') });
+  // PB-35 "Venues and API keys" is now real: pages/venue-keys.js. No placeholders left;
+  // add one here with window.StaffConsole.registerPage({ ..., render: soon(story, title) }).
+  void soon;
 })();
