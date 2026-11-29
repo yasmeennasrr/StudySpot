@@ -5,6 +5,7 @@ import '../../core/models/rewards.dart';
 import '../../core/services.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/view_model_builder.dart';
+import '../receipt/receipt_code_entry.dart';
 import 'rewards_format.dart';
 import 'rewards_view_model.dart';
 
@@ -70,6 +71,11 @@ class _Body extends StatelessWidget {
               else if (!vm.signedIn)
                 const _GuestCard(),
               const SizedBox(height: 16),
+              // PB-22: earn points from a receipt code (camera fallback).
+              if (vm.signedIn) ...[
+                const ReceiptCodeEntryCard(),
+                const SizedBox(height: 16),
+              ],
               if (!vm.signedIn)
                 offers
               else if (wide)
