@@ -845,24 +845,6 @@ class MockApiClient extends ApiClient {
         );
     }
   }
-}
-
-/// A printed receipt code in [MockApiClient].
-class MockReceiptCode {
-  MockReceiptCode({
-    required this.token,
-    required this.venueId,
-    required this.venueName,
-  });
-
-  final String token;
-  final String venueId;
-  final String venueName;
-
-  /// Who opened it first (that account owns it), and when.
-  String? ownerEmail;
-  DateTime? openedAt;
-  bool used = false;
 
   @override
   Future<String> createSupportTicket({
@@ -888,4 +870,22 @@ class MockReceiptCode {
     });
     return 'SUP-MOCK${supportTickets.length.toString().padLeft(2, '0')}';
   }
+}
+
+/// A printed receipt code in [MockApiClient].
+class MockReceiptCode {
+  MockReceiptCode({
+    required this.token,
+    required this.venueId,
+    required this.venueName,
+  });
+
+  final String token;
+  final String venueId;
+  final String venueName;
+
+  /// Who opened it first (that account owns it), and when.
+  String? ownerEmail;
+  DateTime? openedAt;
+  bool used = false;
 }
