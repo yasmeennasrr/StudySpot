@@ -4,11 +4,11 @@
 
 ## Summary
 
-**363** test cases: **348** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**364** test cases: **349** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 108 | 103 | 1 | 4 | 108 |
+| M1 | 109 | 104 | 1 | 4 | 109 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 119 |
+| Integration | 120 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107, TC-M1-108 | Unit | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109 | Unit, Integration | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -582,6 +582,7 @@
 | TC-M6-80 | QR-002, QR-003, EIR-014, DC-007 | Manual (system, real devices) | System | not run | manual |
 | TC-M1-107 | SUP (support design 2026-11-29) | Use-case based | Unit | pass | `backend/test/unit/redact-url.spec.ts` |
 | TC-M1-108 | SUP (support design 2026-11-29) | Use-case based + boundary value analysis | Unit | pass | `backend/test/unit/support.rules.spec.ts` |
+| TC-M1-109 | SUP (support design 2026-11-29) | Use-case based | Integration | pass | `backend/test/int/support.int-spec.ts` |
 
 ## Sheet problems
 
