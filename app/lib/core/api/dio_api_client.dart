@@ -7,6 +7,7 @@ import '../config.dart';
 import '../models/auth.dart';
 import '../models/noise.dart';
 import '../models/preferences.dart';
+import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
 import '../models/review.dart';
@@ -386,6 +387,25 @@ class DioApiClient extends ApiClient {
       () => _dio.post<dynamic>('/venues/$venueId/surveys', data: answers.toJson()),
     );
     return StoredSurvey.fromJson(_json(response));
+  }
+
+  @override
+  Future<ReceiptCode> openReceiptCode(String token) async {
+    final r = await _send(
+      () => _dio.post<dynamic>('/receipt-codes/${Uri.encodeComponent(token)}/scan'),
+    );
+    return ReceiptCode.fromJson(_json(r));
+  }
+
+  @override
+  Future<StoredSurvey> submitReceiptSurvey(String token, SurveyAnswers answers) async {
+    final r = await _send(
+      () => _dio.post<dynamic>(
+        '/receipt-codes/${Uri.encodeComponent(token)}/survey',
+        data: answers.toJson(),
+      ),
+    );
+    return StoredSurvey.fromJson(_json(r));
   }
 
   @override
