@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../models/auth.dart';
 import '../models/noise.dart';
 import '../models/preferences.dart';
+import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
 import '../models/review.dart';
@@ -61,6 +62,26 @@ class MockApiClient extends ApiClient {
   final Map<String, MyReview> myReviews = {};
   final Set<String> reportedReviewIds = {};
   final List<Map<String, Object?>> surveySubmissions = [];
+
+  /// PB-22, PB-23: receipt codes venues printed, by token. Add one with
+  /// [addReceiptCode]. The rules follow the backend: the first account to
+  /// open a code owns it, it works once, within 10 minutes of that opening.
+  final Map<String, MockReceiptCode> receiptCodes = {};
+  final List<Map<String, Object?>> receiptSurveys = [];
+
+  /// Points one receipt survey earns in the mock (3 answers x 10).
+  int receiptSurveyPoints = 30;
+
+  MockReceiptCode addReceiptCode({
+    String token = 'Ttlxqp33Biw9KueFMBighA',
+    String venueId = '6f1c2a10-0000-4000-8000-000000000002',
+    String venueName = 'Quiet Corner Zamalek',
+  }) =>
+      receiptCodes[token] = MockReceiptCode(
+        token: token,
+        venueId: venueId,
+        venueName: venueName,
+      );
 
   /// PB-29: what StudyMatch answers next, and every question it was asked.
   StudyMatchAnswer? studyMatchAnswer;
@@ -557,6 +578,98 @@ class MockApiClient extends ApiClient {
     );
   }
 
+  static const _receiptWindow = Duration(minutes: 10);
+
+  MockReceiptCode _receipt(String token) {
+    final code = receiptCodes[token];
+    if (code == null) {
+      throw const ApiError(
+        code: 'NOT_FOUND',
+        statusCode: 404,
+        reason: 'RECEIPT_INVALID',
+        message: 'This is not a valid StudySpot receipt code. Scan the QR code on your receipt again.',
+      );
+    }
+    return code;
+  }
+
+  static const _receiptClaimed = ApiError(
+    code: 'NOT_ALLOWED',
+    statusCode: 403,
+    reason: 'RECEIPT_CLAIMED',
+    message: 'This receipt code is no longer valid: it was already used with another '
+        'account. No points were awarded.',
+  );
+  static const _receiptUsed = ApiError(
+    code: 'CONFLICT',
+    statusCode: 409,
+    reason: 'RECEIPT_USED',
+    message: 'You already sent the survey for this receipt. Each receipt code works once.',
+  );
+  static const _receiptExpired = ApiError(
+    code: 'CONFLICT',
+    statusCode: 409,
+    reason: 'RECEIPT_EXPIRED',
+    message: 'The 10 minutes to answer this receipt survey are over, so the code has '
+        'expired. No points were awarded.',
+  );
+
+  @override
+  Future<ReceiptCode> openReceiptCode(String token) async {
+    await _step();
+    final email = _currentEmail();
+    final code = _receipt(token);
+    final at = now();
+    if (code.ownerEmail != null && code.ownerEmail != email) throw _receiptClaimed;
+    if (code.used) throw _receiptUsed;
+    final opened = code.openedAt;
+    if (opened != null && !at.isBefore(opened.add(_receiptWindow))) throw _receiptExpired;
+    code.ownerEmail ??= email;
+    code.openedAt ??= at;
+    return ReceiptCode(
+      token: token,
+      venueId: code.venueId,
+      venueName: code.venueName,
+      status: 'scanned',
+      expiresAt: code.openedAt!.add(_receiptWindow),
+    );
+  }
+
+  @override
+  Future<StoredSurvey> submitReceiptSurvey(String token, SurveyAnswers answers) async {
+    await _step();
+    final email = _currentEmail();
+    final code = _receipt(token);
+    if (!answers.hasAnswer) {
+      throw const ApiError(
+        code: 'INVALID_INPUT',
+        statusCode: 400,
+        message: 'Answer at least one survey question.',
+      );
+    }
+    if (code.ownerEmail != null && code.ownerEmail != email) throw _receiptClaimed;
+    if (code.ownerEmail == null) {
+      throw const ApiError(
+        code: 'CONFLICT',
+        statusCode: 409,
+        reason: 'RECEIPT_NOT_SCANNED',
+        message: 'Open the receipt code first: scan the QR code on your receipt.',
+      );
+    }
+    if (code.used) throw _receiptUsed;
+    if (!now().isBefore(code.openedAt!.add(_receiptWindow))) throw _receiptExpired;
+    code.used = true;
+    receiptSurveys.add({'token': token, ...answers.toJson()});
+    pointsBalance += receiptSurveyPoints;
+    pointsEarnedToday += receiptSurveyPoints;
+    return StoredSurvey(
+      id: 'receipt-survey-${receiptSurveys.length}',
+      venueId: code.venueId,
+      submittedAt: now().toUtc(),
+      pointsAwarded: receiptSurveyPoints,
+    );
+  }
+
   @override
   Future<bool> noiseSampleEligible(String venueId,
       {required double lat, required double lng}) async {
@@ -685,4 +798,22 @@ class MockApiClient extends ApiClient {
         );
     }
   }
+}
+
+/// A printed receipt code in [MockApiClient].
+class MockReceiptCode {
+  MockReceiptCode({
+    required this.token,
+    required this.venueId,
+    required this.venueName,
+  });
+
+  final String token;
+  final String venueId;
+  final String venueName;
+
+  /// Who opened it first (that account owns it), and when.
+  String? ownerEmail;
+  DateTime? openedAt;
+  bool used = false;
 }
