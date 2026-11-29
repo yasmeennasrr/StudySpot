@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>StudySpot support</title>
+    <link rel="stylesheet" href="support.css" />
+    <!-- Private page behind the support e-mail link. No inline script or style (CSP). -->
+    <script defer src="support.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="brand"><span class="brand-mark" aria-hidden="true">S</span> StudySpot</header>
+
+      <section id="loading" class="card" aria-live="polite">
+        <p class="muted">Loading your request…</p>
+      </section>
+
+      <section id="error" class="card" hidden>
+        <h1>Link not valid</h1>
+        <p id="error-text" class="muted" role="alert"></p>
+      </section>
+
+      <section id="ticket" class="card" hidden>
+        <div class="head">
+          <h1>Request <span id="reference" class="ref"></span></h1>
+          <p id="status-chip" class="chip"></p>
+        </div>
+        <p id="topic" class="venue"></p>
+
+        <h2>Conversation</h2>
+        <ol id="thread" class="thread"></ol>
+
+        <form id="reply" class="reply" novalidate>
+          <h2>Reply</h2>
+          <label for="message">Your message</label>
+          <textarea id="message" name="message" maxlength="2000" rows="5"></textarea>
+          <div class="reply-foot">
+            <p id="counter" class="muted small">0/2000</p>
+          </div>
+          <button id="send" class="primary" type="submit" disabled>Send</button>
+        </form>
+
+        <p id="notice" class="notice" role="status" hidden></p>
+        <p id="action-error" class="error" role="alert" hidden></p>
+      </section>
+    </main>
+  </body>
+</html>

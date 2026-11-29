@@ -1067,4 +1067,22 @@ describe('Support tickets on a real database (integration)', () => {
       expect(thread.body.status).toBe('closed');
     });
   });
+
+  describe('private page', () => {
+    it('TC-M1-134 the support page is served at /support with no inline script (CSP from helmet)', async () => {
+      const page = await api().get('/support/');
+      expect(page.status).toBe(200);
+      expect(page.headers['content-type']).toContain('text/html');
+      expect(page.text).toContain('support.js');
+      expect(page.text).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/);
+      expect(page.text).not.toMatch(/\sstyle=|\sonclick=/);
+      expect(page.headers['content-security-policy']).toContain("script-src 'self'");
+      const script = await api().get('/support/support.js');
+      expect(script.status).toBe(200);
+      expect(script.text).not.toContain('innerHTML');
+      const css = await api().get('/support/support.css');
+      expect(css.status).toBe(200);
+      expect(css.headers['content-type']).toContain('text/css');
+    });
+  });
 });

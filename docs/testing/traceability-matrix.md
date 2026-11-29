@@ -4,11 +4,11 @@
 
 ## Summary
 
-**388** test cases: **373** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**389** test cases: **374** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 133 | 128 | 1 | 4 | 133 |
+| M1 | 134 | 129 | 1 | 4 | 134 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,7 +19,7 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 143 |
+| Integration | 144 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133 | Unit, Integration | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133, TC-M1-134 | Unit, Integration | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -607,6 +607,7 @@
 | TC-M1-131 | SUP (support design 2026-11-29) | Boundary value analysis | Integration | pass | `backend/test/int/support.int-spec.ts` |
 | TC-M1-132 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
 | TC-M1-133 | SUP (support design 2026-11-29) | State transition testing | Integration | pass | `backend/test/int/support.int-spec.ts` |
+| TC-M1-134 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
 
 ## Sheet problems
 
