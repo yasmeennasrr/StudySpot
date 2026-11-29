@@ -114,11 +114,12 @@ void main() {
     await tester.pumpAndSettle();
 
     session.handleSuspended();
-    await tester.pumpAndSettle();
-
     expect(session.isSignedIn, isFalse);
     expect(session.expiredBecauseSuspended, isTrue);
     expect(session.lastEmail, 'dev@studyspot.test');
+    await tester.pumpAndSettle();
+
+    // The sign-in screen has taken the notice.
     expect(find.text(_suspendedText), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('signin_contact_support')));
