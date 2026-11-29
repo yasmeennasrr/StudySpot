@@ -134,8 +134,16 @@ export interface IAdmin {
   /** Refuses sign-in from now on and ends the account's sessions (FR-038). Safe to repeat. */
   suspendUser(staffUserId: string, userId: string): Promise<AccountView>;
   reactivateUser(staffUserId: string, userId: string): Promise<AccountView>;
-  registerVenueKey(staffUserId: string, venueId: string): Promise<{ apiKey: string }>;
-  revokeVenueKey(staffUserId: string, venueId: string): Promise<void>;
+  /**
+   * Venue API keys (PB-35, FR-043, UC-18). Issuing registers the venue for receipt codes
+   * and returns the secret once; only its hash is stored. A venue has at most one
+   * active key: issuing a new one revokes the old one in the same transaction.
+   */
+  registerVenueKey(staffUserId: string, venueId: string): Promise<IssuedVenueKey>;
+  /** Revokes the venue's active key at once (SEC-011). Safe to repeat. */
+  revokeVenueKey(staffUserId: string, venueId: string): Promise<{ revoked: number }>;
+  /** Every venue with its key status, for the Staff Console (never the secret). */
+  listVenueKeys(): Promise<VenueKeyView[]>;
   /** Hides a review or survey from every view and count (FR-029). */
   removeReportedContent(staffUserId: string, kind: 'review' | 'survey', id: string): Promise<void>;
   /** The moderation queue: visible reviews with at least one report, most reported first (PB-37). */
@@ -144,6 +152,30 @@ export interface IAdmin {
   dismissReports(staffUserId: string, reviewId: string): Promise<void>;
   /** Surveys are not reported by users; moderators look through the newest ones (UC-21). */
   listRecentSurveys(filter: { venueId?: string; limit?: number }): Promise<RecentSurveyView[]>;
+}
+
+/** Returned once, when a key is issued (PB-35). `apiKey` is never shown again. */
+export interface IssuedVenueKey {
+  apiKey: string;
+  keyId: string;
+  /** First 12 characters, stored to tell keys apart in the console. */
+  keyPrefix: string;
+  venueId: string;
+  venueName: string;
+  createdAt: string;
+  /** Earlier active keys of the venue that this one replaced (now revoked). */
+  replacedKeys: number;
+}
+
+/** A venue and its receipt-code key status, as staff see it (PB-35). */
+export interface VenueKeyView {
+  venueId: string;
+  venueName: string;
+  venueActive: boolean;
+  activeKey: { keyId: string; keyPrefix: string; createdAt: string } | null;
+  revokedKeys: number;
+  /** Receipt codes the venue created in the last 24 hours. */
+  codesLast24h: number;
 }
 
 export interface AccountView {
