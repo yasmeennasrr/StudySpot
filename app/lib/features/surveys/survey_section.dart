@@ -81,7 +81,7 @@ class SurveySheet extends StatelessWidget {
                 padding: EdgeInsets.only(top: 4, bottom: 12),
                 child: Text('Answer what you know. You can skip any question.'),
               ),
-              _SurveyQuestion(
+              SurveyQuestion(
                 keyPrefix: 'crowd',
                 title: 'Crowd',
                 value: vm.crowd,
@@ -94,7 +94,7 @@ class SurveySheet extends StatelessWidget {
                 ],
                 onChanged: vm.setCrowd,
               ),
-              _SurveyQuestion(
+              SurveyQuestion(
                 keyPrefix: 'noise',
                 title: 'Noise',
                 value: vm.noise,
@@ -106,7 +106,7 @@ class SurveySheet extends StatelessWidget {
                 ],
                 onChanged: vm.setNoise,
               ),
-              _SurveyQuestion(
+              SurveyQuestion(
                 keyPrefix: 'wifi',
                 title: 'Wi-Fi',
                 value: vm.wifi,
@@ -151,8 +151,10 @@ class SurveySheet extends StatelessWidget {
   }
 }
 
-class _SurveyQuestion extends StatelessWidget {
-  const _SurveyQuestion({
+/// One optional survey question as choice chips; tapping the chosen chip again
+/// clears it. Shared by the in-app survey (PB-17) and the receipt survey (PB-23).
+class SurveyQuestion extends StatelessWidget {
+  const SurveyQuestion({
     required this.keyPrefix,
     required this.title,
     required this.value,
