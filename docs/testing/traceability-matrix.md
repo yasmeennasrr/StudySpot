@@ -4,11 +4,11 @@
 
 ## Summary
 
-**390** test cases: **375** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**395** test cases: **380** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 135 | 130 | 1 | 4 | 135 |
+| M1 | 140 | 135 | 1 | 4 | 140 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -23,7 +23,7 @@
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
-| Unit | 195 |
+| Unit | 200 |
 | Unit (app) | 13 |
 | Widget | 16 |
 | Widget (app) | 4 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133, TC-M1-134, TC-M1-135 | Unit, Integration | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133, TC-M1-134, TC-M1-135, TC-M1-140, TC-M1-141, TC-M1-142, TC-M1-143, TC-M1-144 | Unit, Integration | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -609,6 +609,11 @@
 | TC-M1-133 | SUP (support design 2026-11-29) | State transition testing | Integration | pass | `backend/test/int/support.int-spec.ts` |
 | TC-M1-134 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `backend/test/int/support.int-spec.ts` |
 | TC-M1-135 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `backend/test/int/staff-console.int-spec.ts` |
+| TC-M1-140 | SUP (support design 2026-11-29) | Equivalence partitioning | Unit | pass | `app/test/features/support/support_repository_test.dart` |
+| TC-M1-141 | SUP (support design 2026-11-29) | Boundary value analysis | Unit | pass | `app/test/features/support/support_repository_test.dart` |
+| TC-M1-142 | SUP (support design 2026-11-29) | Error guessing | Unit | pass | `app/test/features/support/support_repository_test.dart` |
+| TC-M1-143 | SUP (support design 2026-11-29) | Equivalence partitioning | Unit | pass | `app/test/features/support/support_repository_test.dart` |
+| TC-M1-144 | SUP (support design 2026-11-29) | Error guessing | Unit | pass | `app/test/core/token_refresh_test.dart` |
 
 ## Sheet problems
 

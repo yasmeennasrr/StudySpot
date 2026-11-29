@@ -7,6 +7,7 @@ import 'package:studyspot/core/api/api_error.dart';
 import 'package:studyspot/core/api/dio_api_client.dart';
 import 'package:studyspot/core/auth/session.dart';
 import 'package:studyspot/core/auth/token_store.dart';
+import 'package:studyspot/core/models/support.dart';
 
 /// Answers HTTP calls from a script instead of the network.
 class ScriptedAdapter implements HttpClientAdapter {
@@ -88,5 +89,46 @@ void main() {
     expect(session.expiredMessage, contains('sign in again'));
     expect(store.access, isNull);
     expect(adapter.calls.length, 2, reason: 'one call + one refresh, no loop');
+  });
+
+  test('TC-M1-144 a suspended account (403 ACCOUNT_SUSPENDED) is reported once, with no token refresh; '
+      'the support request itself never ends the session', () async {
+    const suspended = {
+      'code': 'NOT_ALLOWED',
+      'message': 'This account has been suspended. Contact support if you think this is a mistake.',
+      'details': {'reason': 'ACCOUNT_SUSPENDED'},
+    };
+    final store = MemoryTokenStore()
+      ..access = 'access-1'
+      ..refresh = 'refresh-1';
+    final adapter = ScriptedAdapter((r) {
+      if (r.path == '/support/tickets') return (status: 201, body: {'reference': 'SUP-ABC123'});
+      return (status: 403, body: suspended);
+    });
+    final api = DioApiClient(
+        tokens: store, dio: Dio(BaseOptions(baseUrl: 'https://test'))..httpClientAdapter = adapter);
+    var suspendedCalls = 0;
+    var unauthorizedCalls = 0;
+    api.onAccountSuspended = () => suspendedCalls++;
+    api.onUnauthorized = () => unauthorizedCalls++;
+
+    await expectLater(
+      api.getPreferences(),
+      throwsA(isA<ApiError>().having((e) => e.reason, 'reason', 'ACCOUNT_SUSPENDED')),
+    );
+    expect(suspendedCalls, 1);
+    expect(unauthorizedCalls, 0);
+    expect(adapter.calls, ['GET /me/preferences Bearer access-1'], reason: 'no refresh attempted');
+
+    // The support request carries the token (marks it signed in) and works.
+    final reference = await api.createSupportTicket(
+      topic: SupportTopic.accountSuspended,
+      accountEmail: 'a@studyspot.test',
+      replyEmail: 'a@studyspot.test',
+      message: 'Please review.',
+    );
+    expect(reference, 'SUP-ABC123');
+    expect(adapter.calls.last, 'POST /support/tickets Bearer access-1');
+    expect(suspendedCalls, 1);
   });
 }
