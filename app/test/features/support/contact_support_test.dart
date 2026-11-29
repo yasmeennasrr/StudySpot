@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:studyspot/app.dart';
+import 'package:studyspot/core/api/api_error.dart';
+import 'package:studyspot/core/models/support.dart';
+import 'package:studyspot/features/support/contact_support_view_model.dart';
+import 'package:studyspot/features/support/repository.dart';
+
+import '../../helpers.dart';
+
+/// SUP: the Contact support screen. TC-M1-145..TC-M1-150.
+void main() {
+  late TestWorld w;
+  late ContactSupportViewModel vm;
+
+  setUp(() {
+    w = TestWorld();
+    vm = ContactSupportViewModel(SupportRepository(w.api));
+  });
+
+  test('TC-M1-145 the reply e-mail follows the account e-mail until it is edited', () {
+    vm.setAccountEmail('a@x.com');
+    expect(vm.replyEmail, 'a@x.com');
+
+    vm.setReplyEmail('real@gmail.com');
+    vm.setAccountEmail('b@x.com');
+    expect(vm.accountEmail, 'b@x.com');
+    expect(vm.replyEmail, 'real@gmail.com');
+  });
+
+  test('TC-M1-146 an invalid reply e-mail or an empty message is not sent', () async {
+    vm.setAccountEmail('a@x.com');
+    vm.setReplyEmail('not-an-email');
+    vm.setMessage('Please help.');
+    expect(await vm.submit(), isFalse);
+    expect(vm.errors['replyEmail'], isNotNull);
+    expect(vm.errors.containsKey('accountEmail'), isFalse);
+
+    vm.setReplyEmail('real@gmail.com');
+    vm.setMessage('   ');
+    expect(await vm.submit(), isFalse);
+    expect(vm.errors['message'], isNotNull);
+    expect(vm.errors.containsKey('replyEmail'), isFalse);
+    expect(w.api.supportTickets, isEmpty);
+  });
+
+  test('TC-M1-147 a sent request gets its reference; a refused one shows the server message', () async {
+    vm.setTopic(SupportTopic.signIn);
+    vm.setAccountEmail('  a@x.com ');
+    vm.setMessage('  I cannot sign in.  ');
+    expect(await vm.submit(), isTrue);
+    expect(vm.sentReference, 'SUP-MOCK01');
+    expect(vm.busy, isFalse);
+    expect(w.api.supportTickets.single, {
+      'topic': 'sign_in',
+      'accountEmail': 'a@x.com',
+      'replyEmail': 'a@x.com',
+      'message': 'I cannot sign in.',
+    });
+
+    final limited = ContactSupportViewModel(
+      SupportRepository(w.api),
+      accountEmail: 'a@x.com',
+    );
+    w.api.failNext = const ApiError(
+      code: 'RATE_LIMITED',
+      statusCode: 429,
+      message: 'Too many requests. Try again later.',
+    );
+    limited.setMessage('Hello');
+    expect(await limited.submit(), isFalse);
+    expect(limited.generalError, 'Too many requests. Try again later.');
+    expect(limited.sentReference, isNull);
+  });
+
+  Future<GoRouter> openSupport(WidgetTester tester, String location) async {
+    await tester.pumpWidget(StudySpotApp(services: w.services));
+    await tester.pumpAndSettle();
+    await continueAsGuest(tester);
+    final router = GoRouter.of(tester.element(find.byType(Navigator).first));
+    router.go(location);
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  testWidgets('TC-M1-148 a signed-out student sends a support request', (tester) async {
+    await openSupport(tester, '/support?topic=account_suspended&email=ali@aucegypt.edu');
+
+    final topic = tester.widget<DropdownButton<SupportTopic>>(
+      find.byKey(const Key('support_topic')),
+    );
+    expect(topic.value, SupportTopic.accountSuspended);
+    expect(find.text('My account was suspended'), findsWidgets);
+    expect(tester.widget<TextField>(find.byKey(const Key('support_account_email'))).controller!.text,
+        'ali@aucegypt.edu');
+    expect(tester.widget<TextField>(find.byKey(const Key('support_reply_email'))).controller!.text,
+        'ali@aucegypt.edu');
+    expect(find.text("We'll send a private link here. Use an inbox you can open."), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('support_reply_email')), 'ali@gmail.com');
+    await tester.enterText(find.byKey(const Key('support_message')), 'Please review my account.');
+    await tester.pump();
+    expect(find.text('25/2000'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('support_send')));
+    await tester.tap(find.byKey(const Key('support_send')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Request SUP-MOCK01 sent. Check ali@gmail.com for a link to follow your request.'),
+      findsOneWidget,
+    );
+    expect(w.api.supportTickets.single['replyEmail'], 'ali@gmail.com');
+    expect(w.api.supportTickets.single['accountEmail'], 'ali@aucegypt.edu');
+  });
+
+  testWidgets('TC-M1-149 a signed-in student cannot change the account e-mail', (tester) async {
+    await w.services.session.signIn(
+      await w.api.login(email: 'dev@studyspot.test', password: 'devpass123'),
+    );
+    await openSupport(tester, '/support?email=someone@else.com');
+
+    final account = tester.widget<TextField>(find.byKey(const Key('support_account_email')));
+    expect(account.readOnly, isTrue);
+    expect(account.controller!.text, 'dev@studyspot.test');
+  });
+
+  testWidgets('TC-M1-150 Done after sending returns to sign-in when signed out', (tester) async {
+    await openSupport(tester, '/support');
+
+    await tester.enterText(find.byKey(const Key('support_account_email')), 'ali@aucegypt.edu');
+    await tester.enterText(find.byKey(const Key('support_message')), 'Help');
+    await tester.ensureVisible(find.byKey(const Key('support_send')));
+    await tester.tap(find.byKey(const Key('support_send')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SUP-MOCK01'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('support_done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('signin_email')), findsOneWidget);
+  });
+}

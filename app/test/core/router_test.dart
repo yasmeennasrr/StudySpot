@@ -26,4 +26,11 @@ void main() {
     w.flags.termsAccepted = false;
     expect(appRedirect(w.services, location: '/home'), '/terms');
   });
+
+  test('TC-M1-151 the Contact support screen opens for a signed-out visitor', () {
+    final w = TestWorld();
+
+    expect(appRedirect(w.services, location: '/support'), isNull);
+    expect(isProtected('/support'), isFalse);
+  });
 }
