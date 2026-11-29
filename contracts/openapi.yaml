@@ -132,6 +132,7 @@ paths:
               schema: { $ref: '#/components/schemas/AuthTokens' }
         '400': { $ref: '#/components/responses/InvalidInput' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
   /auth/refresh:
@@ -1438,7 +1439,10 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorBody' }
     Forbidden:
-      description: Signed in, but this account or role may not do this
+      description: >-
+        Signed in, but this account or role may not do this. A suspended account (sign-in
+        and every protected route) gets details.reason ACCOUNT_SUSPENDED, so the app can
+        offer Contact support.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorBody' }
@@ -1472,7 +1476,7 @@ components:
       properties:
         code: { $ref: '#/components/schemas/ErrorCode' }
         message: { type: string, description: What failed and what the user can do next (USE-008) }
-        details: { description: 'Optional, e.g. field errors for INVALID_INPUT' }
+        details: { description: "Optional, e.g. field errors for INVALID_INPUT, or { reason: 'ACCOUNT_SUSPENDED' } on a 403 for a suspended account" }
         requestId: { type: string }
 
     Health:

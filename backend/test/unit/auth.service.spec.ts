@@ -187,6 +187,21 @@ describe('Sign in (PB-04, UC-02)', () => {
     expect(await codeOf(auth.verifyAccessToken(tokens.accessToken))).toBe(ErrorCode.NOT_ALLOWED);
     expect(await codeOf(auth.refresh(tokens.refreshToken))).toBe(ErrorCode.UNAUTHENTICATED);
   });
+
+  it("TC-M1-106 a suspended account's sign-in and access token are refused with reason ACCOUNT_SUSPENDED", async () => {
+    const { auth, users } = setup();
+    const tokens = await auth.register(NEW_USER);
+    users[0].suspended = true;
+    const refusal = (p: Promise<unknown>) => p.then(() => undefined, (e: AppError) => e);
+    for (const err of [
+      await refusal(auth.login({ email: 'student@example.com', password: 'secret123' }, {})),
+      await refusal(auth.verifyAccessToken(tokens.accessToken)),
+    ]) {
+      expect(err).toBeInstanceOf(AppError);
+      expect(err?.code).toBe(ErrorCode.NOT_ALLOWED);
+      expect(err?.details).toEqual({ reason: 'ACCOUNT_SUSPENDED' });
+    }
+  });
 });
 
 describe('Tokens and sessions (PB-04, SEC-001, SEC-009)', () => {

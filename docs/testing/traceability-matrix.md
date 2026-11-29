@@ -4,11 +4,11 @@
 
 ## Summary
 
-**360** test cases: **345** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**361** test cases: **346** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 105 | 100 | 1 | 4 | 105 |
+| M1 | 106 | 101 | 1 | 4 | 106 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -23,7 +23,7 @@
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
-| Unit | 191 |
+| Unit | 192 |
 | Unit (app) | 13 |
 | Widget | 16 |
 | Widget (app) | 4 |
@@ -212,6 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
+| SUP | TC-M1-106 | Unit | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -510,6 +511,7 @@
 | TC-M1-103 | FR-002 | Equivalence partitioning | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
 | TC-M1-104 | FR-002, FR-035 | Use-case based | Widget (app) | not run | `app/test/features/auth/staff_choice_test.dart` |
 | TC-M1-105 | FR-035, USE-001 | Use-case based | Integration | pass | `backend/test/int/app.int-spec.ts` |
+| TC-M1-106 | SUP (support design 2026-11-29) | Use-case based | Unit | pass | `backend/test/unit/auth.service.spec.ts` |
 | TC-M6-13 | RWD-002, CON-004 | Equivalence partitioning (answers per category) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-14 | RWD-016 | Boundary value analysis | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |
 | TC-M6-15 | SEC-012 | Equivalence partitioning + boundary (all-0 and all-1 bits) | Unit | pass | `backend/test/unit/rewards.rules.spec.ts` |

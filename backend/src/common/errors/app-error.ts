@@ -21,8 +21,8 @@ export class AppError extends Error {
   static notFound(message: string) {
     return new AppError(ErrorCode.NOT_FOUND, message);
   }
-  static notAllowed(message = 'You are not allowed to do this.') {
-    return new AppError(ErrorCode.NOT_ALLOWED, message);
+  static notAllowed(message = 'You are not allowed to do this.', details?: unknown) {
+    return new AppError(ErrorCode.NOT_ALLOWED, message, details);
   }
   static unauthenticated(message = 'Please sign in to continue.') {
     return new AppError(ErrorCode.UNAUTHENTICATED, message);
