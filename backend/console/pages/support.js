@@ -65,23 +65,31 @@
         h('div', { class: 'field' }, h('label', { for: 'sup-topic' }, 'Topic'), topicFilter)),
       listBox);
 
+    // Only the newest view and the newest list request may draw.
+    let viewSeq = 0;
+    let listSeq = 0;
+
     async function loadList() {
+      const view = viewSeq;
+      const mine = ++listSeq;
+      const stale = () => view !== viewSeq || mine !== listSeq;
       error.hidden = true;
       const params = new URLSearchParams({ status: statusFilter.value, limit: '200' });
       if (topicFilter.value) params.set('topic', topicFilter.value);
       if (search.value.trim()) params.set('q', search.value.trim());
       try {
         const rows = await api('GET', `/staff/support/tickets?${params}`);
+        if (stale()) return;
         listBox.replaceChildren(
           rows.length
             ? h('table', {},
                 h('thead', {}, h('tr', {},
                   h('th', {}, 'Reference'), h('th', {}, 'Topic'), h('th', {}, 'Account e-mail'),
                   h('th', {}, 'Status'), h('th', {}, 'Last message'), h('th', {}, ''))),
-                h('tbody', {}, rows.map((t) => h('tr', { class: 'clickable', onclick: () => showDetail(t.id) },
+                h('tbody', {}, rows.map((t) => h('tr', { class: 'clickable' },
                   h('td', {}, h('a', {
                     href: '#/support',
-                    onclick: (e) => { e.preventDefault(); },
+                    onclick: (e) => { e.preventDefault(); showDetail(t.id); },
                   }, t.reference)),
                   h('td', {}, topicName(t.topic)),
                   h('td', {}, t.accountEmail,
@@ -99,23 +107,26 @@
           ...(rows.length === 200 ? [h('p', { class: 'hint' }, 'Showing the newest 200. Search to narrow the list.')] : []),
         );
       } catch (err) {
-        fail(err);
+        if (!stale()) fail(err);
       }
     }
 
     // ----------------------------------------------------------- the detail
     function showList() {
+      viewSeq++;
       clear();
       body.replaceChildren(listView);
       loadList();
     }
 
     async function showDetail(id) {
+      const view = ++viewSeq;
       clear();
       try {
-        draw(await api('GET', `/staff/support/tickets/${id}`));
+        const detail = await api('GET', `/staff/support/tickets/${id}`);
+        if (view === viewSeq) draw(detail);
       } catch (err) {
-        fail(err);
+        if (view === viewSeq) fail(err);
       }
     }
 
@@ -150,10 +161,12 @@
       };
       // One request at a time: every button is off while one is running.
       async function act(run) {
+        const view = viewSeq;
         clear();
         all.forEach((b) => { b.disabled = true; });
         try {
           const result = await run();
+          if (view !== viewSeq) return;
           if (!result) {
             all.forEach((b) => { b.disabled = false; });
             return;
@@ -161,6 +174,7 @@
           draw(result.detail);
           if (result.say) say(result.say);
         } catch (err) {
+          if (view !== viewSeq) return;
           fail(err);
           all.forEach((b) => { b.disabled = false; });
         }
@@ -176,7 +190,9 @@
         const detail = await post('replies', { message: text, close });
         return {
           detail,
-          say: close ? 'Reply sent and request closed.' : 'Reply sent.',
+          say: detail.lastEmailError
+            ? (close ? 'Reply saved and request closed, but the e-mail could not be sent.' : 'Reply saved, but the e-mail could not be sent.')
+            : (close ? 'Reply sent and request closed.' : 'Reply sent.'),
         };
       };
 
@@ -191,7 +207,7 @@
       const resend = t.lastEmailError
         ? mk('secondary', 'Resend e-mail', async () => {
           const detail = await post('resend-email');
-          return { detail, say: detail.lastEmailError ? null : 'E-mail sent.' };
+          return { detail, say: detail.lastEmailError ? 'The e-mail still could not be sent.' : 'E-mail sent.' };
         })
         : null;
       const reactivate = t.account && t.account.suspended
@@ -203,6 +219,7 @@
         : null;
       const back = h('button', { class: 'btn secondary', type: 'button' }, 'Back to list');
       back.addEventListener('click', showList);
+      all.push(back);
 
       body.replaceChildren(
         h('h2', {}, `${t.reference} · ${topicName(t.topic, true)}`),
