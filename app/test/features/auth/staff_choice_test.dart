@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('staff_choice')), findsNothing);
-    expect(find.byKey(const Key('nav_bar')), findsOneWidget);
+    expect(find.byKey(const Key('nav_explore')), findsOneWidget);
     expect(w.services.session.isSignedIn, isTrue);
     expect(w.api.staffSignInCalls, 0);
     expect(opened, isEmpty);
@@ -72,7 +72,7 @@ void main() {
     await signIn(tester, 'dev@studyspot.test', 'devpass123');
 
     expect(find.byKey(const Key('staff_choice')), findsNothing);
-    expect(find.byKey(const Key('nav_bar')), findsOneWidget);
+    expect(find.byKey(const Key('nav_explore')), findsOneWidget);
     expect(w.api.staffSignInCalls, 0);
   });
 
@@ -84,7 +84,7 @@ void main() {
 
     expect(find.byKey(const Key('staff_console_message')), findsOneWidget);
     expect(find.textContaining('/console/'), findsOneWidget);
-    expect(find.byKey(const Key('nav_bar')), findsOneWidget);
+    expect(find.byKey(const Key('nav_explore')), findsOneWidget);
     await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
   });
