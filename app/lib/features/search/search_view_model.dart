@@ -85,8 +85,10 @@ class SearchViewModel extends ViewModel {
       final SearchResult result;
       if (query.trim().isNotEmpty) {
         source = SearchSource.name;
-        result = await api.searchVenues(
-            q: query.trim(), lat: _position?.lat, lng: _position?.lng, filters: f);
+        // A name search should find matching venues across the catalog. Passing
+        // the device location also applies the nearby radius on the backend,
+        // which hides valid matches that are farther away.
+        result = await api.searchVenues(q: query.trim(), filters: f);
       } else if (showAll) {
         source = SearchSource.all;
         result = _withDistances(await api.browseVenues(filters: f));

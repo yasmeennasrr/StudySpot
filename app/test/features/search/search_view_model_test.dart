@@ -35,7 +35,7 @@ void main() {
 
     // A typed name wins (FR-009).
     await vm.search('quiet');
-    expect(w.api.venueCalls.last, 'search q=quiet point');
+    expect(w.api.venueCalls.last, 'search q=quiet');
     expect(vm.source, SearchSource.name);
   });
 
