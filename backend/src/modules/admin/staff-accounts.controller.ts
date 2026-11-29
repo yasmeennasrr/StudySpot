@@ -47,6 +47,8 @@ export class AccountsQuery {
   role?: UserRole;
 
   @IsOptional()
+  // Keep the raw text: implicit conversion would turn "false" into true (Boolean("false")).
+  @Type(() => String)
   @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
   @IsBoolean()
   suspended?: boolean;

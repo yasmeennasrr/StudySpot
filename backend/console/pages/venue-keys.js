@@ -10,6 +10,7 @@
     const notice = h('div', { class: 'notice', role: 'status', hidden: true });
     const error = h('div', { class: 'error', role: 'alert', hidden: true });
     const secretBox = h('div', { 'aria-live': 'polite' });
+    const qrBox = h('div', { 'aria-live': 'polite' });
     const listBox = h('div', { 'aria-live': 'polite' });
 
     const say = (text) => {
@@ -62,9 +63,86 @@
       field.select();
     }
 
+    /** Draws [text] as a QR code (vendor/qrcode.js, the same encoder as /venue/). */
+    function qrCanvas(text) {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const count = qr.getModuleCount();
+      const quiet = 4; // the quiet zone the QR standard asks for
+      const cell = Math.max(3, Math.floor(260 / (count + quiet * 2)));
+      const size = cell * (count + quiet * 2);
+      const canvas = h('canvas', { width: size, height: size, 'aria-label': 'Receipt QR code', role: 'img' });
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#000000';
+      for (let row = 0; row < count; row++) {
+        for (let col = 0; col < count; col++) {
+          if (qr.isDark(row, col)) ctx.fillRect((col + quiet) * cell, (row + quiet) * cell, cell, cell);
+        }
+      }
+      return canvas;
+    }
+
+    /** M1: a one-time receipt code made here, without the venue key (demo, test, or a counter with no till). */
+    function showCode(venue, code) {
+      const link = h('input', {
+        id: 'receipt-link',
+        readonly: true,
+        value: code.link,
+        spellcheck: 'false',
+        style: 'font-family: ui-monospace, monospace; width: 100%;',
+      });
+      const copy = h('button', { class: 'btn secondary', type: 'button' }, 'Copy link');
+      copy.addEventListener('click', async () => {
+        link.select();
+        try {
+          await navigator.clipboard.writeText(code.link);
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = 'Select and copy it by hand';
+        }
+      });
+      const another = h('button', { class: 'btn', type: 'button' }, 'Another code');
+      another.addEventListener('click', () => createCode(venue, another));
+      const close = h('button', { class: 'btn secondary', type: 'button' }, 'Close');
+      close.addEventListener('click', () => qrBox.replaceChildren());
+      qrBox.replaceChildren(
+        h('div', { class: 'card' },
+          h('h2', {}, `Receipt QR for ${venue.venueName}`),
+          h('p', {}, 'Scan it with a phone that has StudySpot, or paste the link in the app under ',
+            h('strong', {}, 'Rewards → Have a receipt code?'), '. It works once: the first student to open it ',
+            'has 10 minutes to answer. Unscanned, it expires ', formatDateTime(code.expiresAt), '.'),
+          window.qrcode ? qrCanvas(code.link) : h('p', { class: 'hint' }, 'The QR drawing script did not load; use the link.'),
+          h('div', { class: 'field' }, h('label', { for: 'receipt-link' }, 'Receipt link'), link),
+          h('div', { class: 'row' }, copy, another, close),
+        ),
+      );
+      qrBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function createCode(venue, button) {
+      button.disabled = true;
+      error.hidden = true;
+      notice.hidden = true;
+      try {
+        const code = await api('POST', `/staff/venues/${venue.venueId}/receipt-codes`);
+        showCode(venue, code);
+        await load();
+      } catch (err) {
+        fail(err);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     function actions(venue) {
       const buttons = [];
       if (venue.venueActive) {
+        const qr = h('button', { class: 'btn', type: 'button' }, 'Create receipt QR');
+        qr.addEventListener('click', () => createCode(venue, qr));
+        buttons.push(qr);
         const issue = h('button', { class: `btn ${venue.activeKey ? 'secondary' : ''}`, type: 'button' },
           venue.activeKey ? 'Issue new key' : 'Register and issue key');
         issue.addEventListener('click', async () => {
@@ -141,10 +219,12 @@
       h('h1', {}, 'Venues and API keys'),
       h('p', { class: 'muted' },
         'Only registered venues can create one-time receipt codes. A venue has one key at a time; ',
-        'each key creates at most 10 codes a minute. Every change is in the security log.'),
+        'each key creates at most 10 codes a minute. Every change is in the security log. ',
+        'Create receipt QR makes a code here, without a key, for a demo or a counter with no till.'),
       notice,
       error,
       secretBox,
+      qrBox,
       listBox,
     );
     await load();

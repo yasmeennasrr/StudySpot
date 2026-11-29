@@ -1261,6 +1261,38 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /staff/venues/{venueId}/receipt-codes:
+    post:
+      tags: [staff]
+      summary: Create a receipt QR code from the Staff Console, without the venue key (M1, PB-21)
+      description: |
+        Administrators only. For a demo, a test, or a counter with no till. The same one-time code as
+        POST /venue/receipt-codes, counted in the venue's 10-a-minute limit (SEC-013). Logged as
+        receipt_code.created (venue only, never the token).
+      operationId: staffCreateReceiptCode
+      security: [{ staffToken: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/VenueId' }
+      responses:
+        '201':
+          description: The new code and the link to show as a QR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedReceiptCode' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: The venue is closed or unknown
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+        '429':
+          description: This venue already made 10 codes in the last minute
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+
 security:
   - bearerAuth: []
 

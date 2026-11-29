@@ -9,6 +9,7 @@ import { SurveysModule } from '../surveys/surveys.module';
 import { ReceiptCodesController } from './receipt-codes.controller';
 import { ReceiptCodesService } from './receipt-codes.service';
 import { ReceiptLandingController } from './receipt-landing.controller';
+import { StaffReceiptCodesController } from './staff-receipt-codes.controller';
 import { VenueApiKeyGuard } from './venue-api-key.guard';
 import { VenueReceiptCodesController } from './venue-receipt-codes.controller';
 
@@ -27,7 +28,12 @@ import { VenueReceiptCodesController } from './venue-receipt-codes.controller';
     PresenceModule,
     ClockModule,
   ],
-  controllers: [VenueReceiptCodesController, ReceiptCodesController, ReceiptLandingController],
+  controllers: [
+    VenueReceiptCodesController,
+    ReceiptCodesController,
+    ReceiptLandingController,
+    StaffReceiptCodesController,
+  ],
   providers: [{ provide: RECEIPT_CODES, useClass: ReceiptCodesService }, VenueApiKeyGuard],
   exports: [RECEIPT_CODES],
 })

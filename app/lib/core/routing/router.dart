@@ -276,7 +276,10 @@ String? appRedirect(
   if (!signedIn && isProtected(location)) {
     return '/signin?from=${Uri.encodeComponent(location)}';
   }
-  if (signedIn && (location == '/signin' || location == '/register')) {
+  // M1: a staff member who just signed in first chooses app or Staff Console.
+  if (signedIn &&
+      (location == '/signin' || location == '/register') &&
+      !services.session.staffChoicePending) {
     return from == '/account' ? '/home' : from ?? '/home';
   }
   return null;

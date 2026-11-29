@@ -25,7 +25,41 @@ class SignInView extends StatelessWidget {
       },
       builder: (context, vm) {
         Future<void> done(bool ok) async {
-          if (ok && context.mounted) {
+          if (!ok) return;
+          if (!context.mounted) {
+            vm.finishStaffChoice();
+            return;
+          }
+          // M1: one sign-in. Staff choose between the app and the Staff Console.
+          if (vm.isStaff) {
+            final console = await showDialog<bool>(
+              context: context,
+              builder: (_) => const StaffChoiceDialog(),
+            );
+            if (console == true && context.mounted) {
+              final opened = await vm.openStaffConsole();
+              if (opened) {
+                vm.finishStaffChoice(); // the browser is on its way to the console
+                return;
+              }
+              if (!context.mounted) {
+                vm.finishStaffChoice();
+                return;
+              }
+              final message = vm.consoleLinkToShow != null
+                  ? 'Open the Staff Console on a computer: ${vm.consoleLinkToShow}'
+                  : 'Could not open the Staff Console: ${vm.generalError}';
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  key: const Key('staff_console_message'),
+                  content: Text(message),
+                  duration: const Duration(seconds: 8),
+                ),
+              );
+            }
+          }
+          vm.finishStaffChoice();
+          if (context.mounted) {
             context.go(from == '/account' ? '/home' : from ?? '/home');
           }
         }
@@ -99,6 +133,36 @@ class SignInView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// M1: after an administrator or moderator signs in, where to go next.
+/// Pops true for the Staff Console, false (or null if dismissed) for the app.
+class StaffChoiceDialog extends StatelessWidget {
+  const StaffChoiceDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const Key('staff_choice'),
+      title: const Text('Where do you want to go?'),
+      content: const Text(
+        'You are signed in with a staff account. Open the Staff Console to manage '
+        'StudySpot, or continue to the app like a student.',
+      ),
+      actions: [
+        TextButton(
+          key: const Key('staff_choice_app'),
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Continue to the app'),
+        ),
+        FilledButton(
+          key: const Key('staff_choice_console'),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Open the Staff Console'),
+        ),
+      ],
     );
   }
 }

@@ -162,6 +162,21 @@ class DioApiClient extends ApiClient {
   }
 
   @override
+  Future<String> staffSignIn({
+    required String email,
+    required String password,
+  }) async {
+    final r = await _send(
+      () => _dio.post<dynamic>(
+        '/staff/session',
+        data: {'email': email, 'password': password},
+      ),
+      isAuthCall: true,
+    );
+    return _json(r)['staffToken'] as String;
+  }
+
+  @override
   Future<AuthTokens> refresh(String refreshToken) async {
     final r = await _send(
       () => _dio.post<dynamic>(

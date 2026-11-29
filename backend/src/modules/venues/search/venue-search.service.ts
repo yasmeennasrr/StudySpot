@@ -19,6 +19,7 @@ import {
 } from '../../../contracts';
 import type { PriceLevel } from '../../../contracts/domain.types';
 import { VenueEntity } from '../../../db/entities';
+import { VenueDetailsService } from '../details/venue-details.service';
 
 /**
  * Venue search and nearby read path. Owner: M3 (PB-07, PB-08, PB-10).
@@ -36,6 +37,7 @@ export class VenueSearchService {
     @Inject(CONDITIONS) private readonly conditions: IConditions,
     @Inject(CONFIG) private readonly config: IConfig,
     @Inject(CLOCK) private readonly clock: IClock,
+    private readonly details: VenueDetailsService,
   ) {}
 
   async search(params: SearchParams): Promise<SearchResult> {
@@ -122,7 +124,12 @@ export class VenueSearchService {
         .getRawAndEntities();
       if (!entities.length) break;
       offset += entities.length;
-      const conditions = await this.conditions.getConditionsForMany(entities.map((v) => v.id));
+      const ids = entities.map((v) => v.id);
+      // Ratings in the list too (FR-012): one query per batch, the same numbers as the place page.
+      const [conditions, ratings] = await Promise.all([
+        this.conditions.getConditionsForMany(ids),
+        this.details.ratingsFor(ids),
+      ]);
       for (const [index, venue] of entities.entries()) {
         const item: VenueSummary = {
           id: venue.id,
@@ -138,8 +145,8 @@ export class VenueSearchService {
           studyType: venue.studyType,
           distanceMeters: origin ? Math.round(Number(raw[index]?.distanceMeters)) : null,
           openNow: isOpenNow(venue.openingHours, now),
-          averageRating: null,
-          reviewCount: 0,
+          averageRating: ratings.get(venue.id)?.averageRating ?? null,
+          reviewCount: ratings.get(venue.id)?.reviewCount ?? 0,
           conditions: conditions.get(venue.id) ?? null,
         };
         const criteria = params.filters;

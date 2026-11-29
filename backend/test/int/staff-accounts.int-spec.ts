@@ -162,6 +162,17 @@ describe('Account management on a real database (integration)', () => {
       .get('/api/v1/staff/accounts?suspended=true')
       .set('Authorization', auth);
     expect(suspendedList.body.map((a: { id: string }) => a.id)).toEqual([monaId]);
+    // TC-M1-99: "Active only" (suspended=false) lists everyone else, not the suspended account.
+    const activeList = await api()
+      .get('/api/v1/staff/accounts?suspended=false')
+      .set('Authorization', auth);
+    expect(activeList.status).toBe(200);
+    expect(activeList.body.length).toBeGreaterThan(0);
+    expect(activeList.body.every((a: { suspended: boolean }) => !a.suspended)).toBe(true);
+    expect(activeList.body.map((a: { id: string }) => a.id)).not.toContain(monaId);
+    expect(
+      (await api().get('/api/v1/staff/accounts?suspended=maybe').set('Authorization', auth)).status,
+    ).toBe(400);
 
     const back = await api()
       .post(`/api/v1/staff/accounts/${monaId}/reactivate`)

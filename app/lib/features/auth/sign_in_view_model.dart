@@ -1,4 +1,6 @@
 import '../../core/api/api_error.dart';
+import '../../core/config.dart';
+import '../../core/platform/open_url.dart';
 import '../../core/state/view_model.dart';
 import 'repository.dart';
 import 'validators.dart';
@@ -40,6 +42,47 @@ class SignInViewModel extends ViewModel {
       return false;
     }
     return _run(() => _repository.signIn(email: email, password: password));
+  }
+
+  /// True when the account that just signed in is staff (admin or moderator):
+  /// the screen then asks where to go (M1 one sign-in).
+  bool get isStaff {
+    final role = _repository.currentRole;
+    return role == 'admin' || role == 'moderator';
+  }
+
+  /// Lets the router leave the sign-in screen again.
+  void finishStaffChoice() => _repository.finishStaffChoice();
+
+  /// The Staff Console address on this backend (…/api/v1 -> …/console/).
+  static String get consoleUrl =>
+      '${AppConfig.baseUrl.replaceFirst(RegExp(r'/api/v\d+/?$'), '')}/console/';
+
+  /// Shown when this device cannot open the console itself (Android, iOS).
+  String? consoleLinkToShow;
+
+  /// M1: signs the staff member in to the Staff Console with the password they
+  /// just typed and opens it in this tab, already signed in. The token travels
+  /// in the address fragment, which never reaches a server; the console removes it.
+  /// False when the console could not be opened here; [consoleLinkToShow] or
+  /// [generalError] says why.
+  Future<bool> openStaffConsole() async {
+    consoleLinkToShow = null;
+    generalError = null;
+    busy = true;
+    notify();
+    try {
+      final token = await _repository.staffSignIn(email: email, password: password);
+      if (openUrlInThisTab('$consoleUrl#handoff=${Uri.encodeComponent(token)}')) return true;
+      consoleLinkToShow = consoleUrl;
+      return false;
+    } on ApiError catch (e) {
+      generalError = e.message;
+      return false;
+    } finally {
+      busy = false;
+      notify();
+    }
   }
 
   Future<bool> _run(Future<void> Function() action) async {
