@@ -5,7 +5,11 @@
  */
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import * as bcrypt from 'bcrypt';
+import request from 'supertest';
 import { DataSource } from 'typeorm';
+import { EMAIL } from '../../src/contracts';
+import type { FakeEmailAdapter } from '../../src/adapters/email/email-adapter.module';
 import { buildDataSourceOptions } from '../../src/db/typeorm.options';
 import { TEST_DATABASE_URL } from './test-database';
 
@@ -13,11 +17,18 @@ process.env.NODE_ENV = 'test';
 process.env.SCHEDULER_ENABLED = 'false';
 process.env.THROTTLE_LIMIT = '10000';
 process.env.STAFF_SIGNIN_LIMIT = '100';
+process.env.SUPPORT_CREATE_LIMIT = '1000';
+process.env.SENDGRID_API_KEY = '';
+process.env.SENDGRID_FROM_EMAIL = '';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? TEST_DATABASE_URL;
 
 describe('Support tickets on a real database (integration)', () => {
   let app: INestApplication;
   let db: DataSource;
+  let email: FakeEmailAdapter;
+  const api = () => request(app.getHttpServer());
+  const REFERENCE = /^SUP-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+  const INVALID_LINK = "This link isn't valid. Send a new request from the StudySpot app.";
 
   let seq = 0;
   /** Inserts a user (a student by default) and returns its id. */
@@ -87,6 +98,7 @@ describe('Support tickets on a real database (integration)', () => {
     configureApp(app);
     await app.listen(0);
     db = app.get(DataSource);
+    email = app.get(EMAIL);
   });
 
   afterAll(async () => {
@@ -135,5 +147,244 @@ describe('Support tickets on a real database (integration)', () => {
     ]);
     expect(t.user_id).toBeNull();
     expect(m.staff_user_id).toBeNull();
+  });
+
+  const body = (over: Record<string, unknown> = {}) => ({
+    topic: 'account_suspended',
+    accountEmail: 'ali@aucegypt.edu',
+    replyEmail: 'reply@gmail.com',
+    message: 'My account is suspended and I think it is a mistake.',
+    ...over,
+  });
+  const create = (over: Record<string, unknown> = {}, auth?: string) => {
+    const r = api().post('/api/v1/support/tickets');
+    if (auth) r.set('Authorization', auth);
+    return r.send(body(over));
+  };
+  const ticketRow = async (reference: string) => {
+    const [row] = await db.query(`SELECT * FROM support_tickets WHERE reference = $1`, [reference]);
+    return row;
+  };
+  /** Creates a ticket through the API and returns its reference and link token. */
+  const openTicket = async (over: Record<string, unknown> = {}) => {
+    const res = await create(over);
+    expect(res.status).toBe(201);
+    const link = /#t=([A-Za-z0-9_-]{22})/.exec(email.sent[email.sent.length - 1].text);
+    return { reference: res.body.reference as string, token: link![1] };
+  };
+
+  describe('public flow', () => {
+    let aliId: string;
+    beforeAll(async () => {
+      aliId = await seedUser({ email: 'ali@aucegypt.edu' });
+      await db.query(`UPDATE users SET suspended = true WHERE id = $1`, [aliId]);
+    });
+
+    it('TC-M1-111 a request for an unknown and a known e-mail get the same answer', async () => {
+      const known = await create({ replyEmail: 'same1@gmail.com' });
+      const unknown = await create({
+        accountEmail: 'nobody@nowhere.test',
+        replyEmail: 'same2@gmail.com',
+      });
+      expect(known.status).toBe(201);
+      expect(unknown.status).toBe(201);
+      expect(Object.keys(known.body)).toEqual(['reference']);
+      expect(Object.keys(unknown.body)).toEqual(['reference']);
+      expect(known.body.reference).toMatch(REFERENCE);
+      expect(unknown.body.reference).toMatch(REFERENCE);
+
+      // The account is matched without caring about case or spaces; an unknown one stays unlinked.
+      const matched = await create({
+        accountEmail: '  ALI@AUCEgypt.edu ',
+        replyEmail: ' Same3@Gmail.com ',
+      });
+      const row = await ticketRow(matched.body.reference);
+      expect(row.user_id).toBe(aliId);
+      expect(row.account_email).toBe('ali@aucegypt.edu');
+      expect(row.reply_email).toBe('same3@gmail.com');
+      expect(row.sent_signed_in).toBe(false);
+      expect((await ticketRow(unknown.body.reference)).user_id).toBeNull();
+    });
+
+    it('TC-M1-112 the confirmation goes to the reply e-mail with a working link', async () => {
+      const res = await create({ replyEmail: 'real@gmail.com' });
+      expect(res.status).toBe(201);
+      const last = email.sent[email.sent.length - 1];
+      expect(last.to).toBe('real@gmail.com');
+      expect(last.text).toContain(res.body.reference);
+      const token = /#t=([A-Za-z0-9_-]+)/.exec(last.text)![1];
+
+      const thread = await api().get(`/api/v1/support/by-token/${token}`);
+      expect(thread.status).toBe(200);
+      expect(thread.body.reference).toBe(res.body.reference);
+      expect(thread.body.status).toBe('open');
+      expect(thread.body.messages).toHaveLength(1);
+      expect(thread.body.messages[0]).toMatchObject({ author: 'requester' });
+      const raw = JSON.stringify(thread.body);
+      for (const forbidden of ['replyEmail', 'accountEmail', 'staffName', 'real@gmail.com']) {
+        expect(raw).not.toContain(forbidden);
+      }
+      // Only the hash of the token is stored.
+      const row = await ticketRow(res.body.reference);
+      expect(row.access_token_hash).not.toBe(token);
+      expect(row.access_token_hash).toHaveLength(64);
+    });
+
+    it('TC-M1-113 the student replies through the link and a closed ticket reopens', async () => {
+      const { reference, token } = await openTicket({ replyEmail: 'reply1@gmail.com' });
+      const sent = email.sent.length;
+      const res = await api()
+        .post(`/api/v1/support/by-token/${token}/messages`)
+        .send({ message: '  One more detail.  ' });
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('open');
+      expect(res.body.messages).toHaveLength(2);
+      expect(res.body.messages[1]).toMatchObject({ author: 'requester', body: 'One more detail.' });
+      expect(email.sent).toHaveLength(sent); // no e-mail about the student's own reply
+
+      // Answered, then the student writes: back to open.
+      await db.query(`UPDATE support_tickets SET status = 'answered' WHERE reference = $1`, [
+        reference,
+      ]);
+      const again = await api()
+        .post(`/api/v1/support/by-token/${token}/messages`)
+        .send({ message: 'Thanks' });
+      expect(again.body.status).toBe('open');
+
+      // Closed 29 days ago: the link works and a reply reopens it.
+      await db.query(
+        `UPDATE support_tickets SET status = 'closed', closed_at = now() - interval '29 days'
+         WHERE reference = $1`,
+        [reference],
+      );
+      const closed = await api().get(`/api/v1/support/by-token/${token}`);
+      expect(closed.status).toBe(200);
+      expect(closed.body.status).toBe('closed');
+      const reopened = await api()
+        .post(`/api/v1/support/by-token/${token}/messages`)
+        .send({ message: 'Still need help' });
+      expect(reopened.status).toBe(200);
+      expect(reopened.body.status).toBe('open');
+      const row = await ticketRow(reference);
+      expect(row.closed_at).toBeNull();
+      expect(row.status).toBe('open');
+    });
+
+    it('TC-M1-114 an unknown token or a link closed over 30 days ago is not found', async () => {
+      const bad = await api().get('/api/v1/support/by-token/AAAAAAAAAAAAAAAAAAAAAA');
+      expect(bad.status).toBe(404);
+      expect(bad.body.code).toBe('NOT_FOUND');
+      expect(bad.body.message).toBe(INVALID_LINK);
+      const badPost = await api()
+        .post('/api/v1/support/by-token/AAAAAAAAAAAAAAAAAAAAAA/messages')
+        .send({ message: 'hi' });
+      expect(badPost.status).toBe(404);
+      expect(badPost.body.message).toBe(INVALID_LINK);
+
+      const { reference, token } = await openTicket({ replyEmail: 'old@gmail.com' });
+      await db.query(
+        `UPDATE support_tickets SET status = 'closed', closed_at = now() - interval '31 days'
+         WHERE reference = $1`,
+        [reference],
+      );
+      const expired = await api().get(`/api/v1/support/by-token/${token}`);
+      expect(expired.status).toBe(404);
+      expect(expired.body.message).toBe(INVALID_LINK);
+      const expiredPost = await api()
+        .post(`/api/v1/support/by-token/${token}/messages`)
+        .send({ message: 'hi' });
+      expect(expiredPost.status).toBe(404);
+    });
+
+    it('TC-M1-115 a fourth unresolved request from the same reply e-mail is refused', async () => {
+      const over = { replyEmail: 'Busy@gmail.com' };
+      for (let i = 0; i < 3; i += 1) expect((await create(over)).status).toBe(201);
+      const fourth = await create({ replyEmail: ' busy@gmail.com ' });
+      expect(fourth.status).toBe(429);
+      expect(fourth.body.code).toBe('RATE_LIMITED');
+      expect(fourth.body.message).toBe(
+        'You already have open requests. Reply to one of those from the link we e-mailed you.',
+      );
+      // A closed ticket no longer counts.
+      await db.query(
+        `UPDATE support_tickets SET status = 'closed', closed_at = now()
+         WHERE id = (SELECT id FROM support_tickets WHERE reply_email = 'busy@gmail.com' LIMIT 1)`,
+      );
+      expect((await create(over)).status).toBe(201);
+    });
+
+    it('TC-M1-116 a signed-in request uses the real account; a bad token is ignored', async () => {
+      const mail = 'active.student@studyspot.test';
+      const id = await seedUser({ email: mail });
+      await db.query(`UPDATE users SET password_hash = $2 WHERE id = $1`, [
+        id,
+        await bcrypt.hash('devpass123', 4),
+      ]);
+      const login = await api()
+        .post('/api/v1/auth/login')
+        .send({ email: mail, password: 'devpass123' });
+      expect(login.status).toBe(200);
+
+      const signedIn = await create(
+        { accountEmail: 'someone.else@studyspot.test', replyEmail: 'si@gmail.com' },
+        `Bearer ${login.body.accessToken}`,
+      );
+      expect(signedIn.status).toBe(201);
+      const row = await ticketRow(signedIn.body.reference);
+      expect(row.account_email).toBe(mail);
+      expect(row.user_id).toBe(id);
+      expect(row.sent_signed_in).toBe(true);
+
+      const bad = await create({ replyEmail: 'si2@gmail.com' }, 'Bearer not.a.token');
+      expect(bad.status).toBe(201);
+      expect((await ticketRow(bad.body.reference)).sent_signed_in).toBe(false);
+
+      // A suspended account's token fails verification, so it counts as signed out.
+      await db.query(`UPDATE users SET suspended = true WHERE id = $1`, [id]);
+      const suspended = await create(
+        { replyEmail: 'si3@gmail.com' },
+        `Bearer ${login.body.accessToken}`,
+      );
+      expect(suspended.status).toBe(201);
+      const srow = await ticketRow(suspended.body.reference);
+      expect(srow.sent_signed_in).toBe(false);
+      expect(srow.account_email).toBe('ali@aucegypt.edu');
+    });
+
+    it('TC-M1-117 when the e-mail cannot be sent the ticket is kept and the error recorded', async () => {
+      email.failNext();
+      const res = await create({ replyEmail: 'fail@gmail.com' });
+      expect(res.status).toBe(201);
+      expect(res.body.reference).toMatch(REFERENCE);
+      const row = await ticketRow(res.body.reference);
+      expect(row.last_email_error).toBe('E-mail could not be sent (fake outage)');
+      const [{ n }] = await db.query(
+        `SELECT count(*)::int AS n FROM support_messages WHERE ticket_id = $1`,
+        [row.id],
+      );
+      expect(n).toBe(1);
+      const ok = await create({ replyEmail: 'fail2@gmail.com' });
+      expect((await ticketRow(ok.body.reference)).last_email_error).toBeNull();
+    });
+
+    it('TC-M1-118 long, empty or whitespace-only messages, bad e-mails and topics are refused', async () => {
+      const long = await create({ message: 'x'.repeat(2001), replyEmail: 'v1@gmail.com' });
+      expect(long.status).toBe(400);
+      const max = await create({ message: 'x'.repeat(2000), replyEmail: 'v2@gmail.com' });
+      expect(max.status).toBe(201);
+      expect((await create({ message: '   \n ' })).status).toBe(400);
+      expect((await create({ message: '' })).status).toBe(400);
+      expect((await create({ replyEmail: 'not-an-email' })).status).toBe(400);
+      expect((await create({ accountEmail: `${'x'.repeat(250)}@a.co` })).status).toBe(400);
+      expect((await create({ topic: 'billing' })).status).toBe(400);
+
+      const { token } = await openTicket({ replyEmail: 'v3@gmail.com' });
+      const post = (message: unknown) =>
+        api().post(`/api/v1/support/by-token/${token}/messages`).send({ message });
+      expect((await post('x'.repeat(2001))).status).toBe(400);
+      expect((await post('  ')).status).toBe(400);
+      expect((await post(undefined)).status).toBe(400);
+      expect((await post('x'.repeat(2000))).status).toBe(200);
+    });
   });
 });
