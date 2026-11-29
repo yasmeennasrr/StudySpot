@@ -43,6 +43,8 @@ const REFERENCE_ATTEMPTS = 5;
 const TICKET_MISSING = 'This request was not found.';
 /** Most tickets one list returns (and the default). */
 const STAFF_LIST_LIMIT = 200;
+const RESEND_EXPIRED =
+  'This request was closed more than 30 days ago. Reopen it or send a reply to give the student a working link.';
 const REFERENCE_CONSTRAINT = 'uq_support_tickets_reference';
 
 /** PostgreSQL unique violation on the reference (and only on the reference). */
@@ -172,8 +174,9 @@ export class SupportService implements ISupport {
 
     return this.db.transaction(async (manager) => {
       // Lock the row so a reply and a staff action on the same ticket cannot interleave.
+      // The token hash is part of the lookup: a link revoked since findUsable cannot post.
       const ticket = await manager.findOne(SupportTicketEntity, {
-        where: { id: found.id },
+        where: { id: found.id, accessTokenHash: hashSupportToken(token) },
         lock: { mode: 'pessimistic_write' },
       });
       if (!ticket || !isLinkUsable(ticket, this.clock.now())) {
@@ -198,7 +201,7 @@ export class SupportService implements ISupport {
       const updated = await manager.findOneByOrFail(SupportTicketEntity, { id: ticket.id });
       const rows = await manager.find(SupportMessageEntity, {
         where: { ticketId: ticket.id },
-        order: { createdAt: 'ASC' },
+        order: { createdAt: 'ASC', id: 'ASC' },
       });
       return this.view(updated, rows);
     });
@@ -278,9 +281,10 @@ export class SupportService implements ISupport {
       throw AppError.invalidInput(`message must be 1 to ${STAFF_MESSAGE_MAX} characters`);
     }
     const token = newSupportToken();
-    const ticket = await this.db.transaction(async (manager) => {
+    const { ticket, wasClosed } = await this.db.transaction(async (manager) => {
       const locked = await this.lockTicket(manager, id);
       const now = this.clock.now();
+      const wasClosed = locked.status === 'closed';
       await manager.save(
         manager.create(SupportMessageEntity, {
           ticketId: locked.id,
@@ -291,26 +295,32 @@ export class SupportService implements ISupport {
         }),
       );
       // A reply to a closed ticket makes it answered again, unless this reply closes it.
+      // Closing a closed ticket keeps its first closing time, like close() does.
+      // The new link hash is stored only after the e-mail went out (see deliver), so a failed
+      // send leaves the student's current link working.
       await manager.update(SupportTicketEntity, locked.id, {
         status: close ? 'closed' : 'answered',
-        closedAt: close ? now : null,
+        closedAt: close ? (wasClosed ? locked.closedAt : now) : null,
         lastMessageAt: now,
-        accessTokenHash: hashSupportToken(token),
         updatedAt: now,
       });
-      return locked;
+      return { ticket: locked, wasClosed };
     });
     this.staffAction(staffUserId, 'support.replied', ticket.reference, { ticketId: ticket.id });
-    if (close) {
+    if (close && !wasClosed) {
       this.staffAction(staffUserId, 'support.closed', ticket.reference, { ticketId: ticket.id });
     }
-    await this.deliver(ticket.reference, token, () =>
-      replyEmail({
-        to: ticket.replyEmail,
-        reference: ticket.reference,
-        reply: body,
-        link: this.link(token),
-      }),
+    await this.deliver(
+      ticket.reference,
+      token,
+      () =>
+        replyEmail({
+          to: ticket.replyEmail,
+          reference: ticket.reference,
+          reply: body,
+          link: this.link(token),
+        }),
+      ticket.accessTokenHash,
     );
     return this.getTicket(id);
   }
@@ -351,20 +361,23 @@ export class SupportService implements ISupport {
     const token = newSupportToken();
     const { ticket, latestReply, firstMessage } = await this.db.transaction(async (manager) => {
       const locked = await this.lockTicket(manager, id);
+      // A link that has expired cannot be revived by a new token: nothing changes, nothing is sent.
+      if (!isLinkUsable(locked, this.clock.now())) throw AppError.conflict(RESEND_EXPIRED);
       // The old link stops working: only the hash of the newest token is kept.
       await manager.update(SupportTicketEntity, locked.id, {
         accessTokenHash: hashSupportToken(token),
         updatedAt: this.clock.now(),
       });
-      const rows = await manager.find(SupportMessageEntity, {
-        where: { ticketId: locked.id },
-        order: { createdAt: 'ASC' },
+      // Equal timestamps fall back to the id, in both directions.
+      const latestReply = await manager.findOne(SupportMessageEntity, {
+        where: { ticketId: locked.id, author: 'staff' },
+        order: { createdAt: 'DESC', id: 'DESC' },
       });
-      return {
-        ticket: locked,
-        latestReply: [...rows].reverse().find((m) => m.author === 'staff'),
-        firstMessage: rows[0],
-      };
+      const firstMessage = await manager.findOne(SupportMessageEntity, {
+        where: { ticketId: locked.id },
+        order: { createdAt: 'ASC', id: 'ASC' },
+      });
+      return { ticket: locked, latestReply, firstMessage };
     });
     this.staffAction(staffUserId, 'support.email_resent', ticket.reference, {
       ticketId: ticket.id,
@@ -468,7 +481,8 @@ export class SupportService implements ISupport {
   }
 
   private loadMessages(ticketId: string): Promise<SupportMessageEntity[]> {
-    return this.messages.find({ where: { ticketId }, order: { createdAt: 'ASC' } });
+    // Messages with equal timestamps fall back to their id, so the order is always the same.
+    return this.messages.find({ where: { ticketId }, order: { createdAt: 'ASC', id: 'ASC' } });
   }
 
   /** What the requester may see: no e-mail addresses, no staff names, no account data. */
@@ -498,12 +512,21 @@ export class SupportService implements ISupport {
     );
   }
 
-  /** Sends an e-mail. A failure is recorded on the ticket and never thrown. */
+  /**
+   * Sends an e-mail. A failure is recorded on the ticket and never thrown.
+   * token is the link in this e-mail. The result is written only while the ticket still holds the
+   * expected link hash, so an older send that finishes late cannot overwrite a newer result.
+   * Without replaces, the token's hash is already stored. With replaces (replies), the ticket still
+   * holds that older hash and the new link takes over only when the e-mail went out.
+   */
   private async deliver(
     reference: string,
     token: string,
     build: () => EmailMessage,
+    replaces?: string,
   ): Promise<void> {
+    const newHash = hashSupportToken(token);
+    const currentHash = replaces ?? newHash;
     if (!this.production) {
       // Development only: the fake e-mail adapter logs just the subject, so show the link here.
       this.logger.debug({ reference, link: this.link(token) }, 'Support link');
@@ -518,7 +541,12 @@ export class SupportService implements ISupport {
       this.logger.warn({ reference, reason }, 'Support e-mail not sent');
     }
     try {
-      await this.tickets.update({ reference }, { lastEmailError: error });
+      await this.tickets.update(
+        { reference, accessTokenHash: currentHash },
+        error === null && replaces
+          ? { lastEmailError: null, accessTokenHash: newHash }
+          : { lastEmailError: error },
+      );
     } catch {
       this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
     }

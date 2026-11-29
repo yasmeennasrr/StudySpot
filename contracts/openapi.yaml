@@ -1310,7 +1310,9 @@ paths:
     post:
       tags: [staff]
       summary: Reopen a support request (design 2026-11-29)
-      description: Safe to repeat. Logged as support.reopened (not when it was open already).
+      description: |
+        Safe to repeat. Logged as support.reopened (not when it was open already). Reopening revives the
+        student's existing link (the 30 days after closing no longer apply); no e-mail is sent.
       operationId: staffReopenSupportTicket
       security: [{ staffToken: [] }]
       parameters:
@@ -1333,7 +1335,8 @@ paths:
       description: |
         Sends the latest staff reply, or the confirmation when there is none. The previous link stops
         working. The status does not change. A failure to send is recorded in lastEmailError, not
-        returned as an error. Logged as support.email_resent.
+        returned as an error. Logged as support.email_resent. A request closed more than 30 days ago is
+        refused with 409 CONFLICT, because a new link would not work: reopen it or send a reply instead.
       operationId: staffResendSupportEmail
       security: [{ staffToken: [] }]
       parameters:
@@ -1347,6 +1350,7 @@ paths:
         '400': { $ref: '#/components/responses/InvalidInput' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Closed more than 30 days ago; nothing was changed or sent }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /venue/receipt-codes:

@@ -708,7 +708,11 @@ describe('Support tickets on a real database (integration)', () => {
       }
       expect((await post(`/${t.id}/replies`, {})).status).toBe(400);
       expect((await post(`/${t.id}/replies`, { message: 'ok', close: 'yes' })).status).toBe(400);
-      expect((await post(`/${t.id}/replies`, { message: 'ok', close: 'false' })).status).toBe(200);
+      // Only a real boolean is accepted: the strings "true" and "false" are refused.
+      for (const close of ['false', 'true', 1, 0, 'yes']) {
+        expect((await post(`/${t.id}/replies`, { message: 'ok', close })).status).toBe(400);
+      }
+      expect((await post(`/${t.id}/replies`, { message: 'ok', close: false })).status).toBe(200);
       expect((await post(`/${t.id}/replies`, { message: 'x'.repeat(4000) })).status).toBe(200);
 
       // Unknown and malformed ids.
@@ -772,6 +776,29 @@ describe('Support tickets on a real database (integration)', () => {
       expect(row5.closed_at).toBeNull();
       // Reopening an answered request makes it open.
       expect((await post(`/${t.id}/reopen`)).body.status).toBe('open');
+
+      // A close of a closed request and a reopen of an open one change nothing and write no audit row.
+      // Real changes: closed three times (send and close, then twice after a reopen), reopened twice.
+      expect((await post(`/${t.id}/reopen`)).status).toBe(200);
+      for (let i = 0; i < 40; i += 1) {
+        const [{ n }] = await db.query(
+          `SELECT count(*)::int AS n FROM audit_log WHERE target = $1 AND action = 'support.reopened'`,
+          [t.reference],
+        );
+        if (n >= 2) break;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      await new Promise((r) => setTimeout(r, 200));
+      const counts = await db.query(
+        `SELECT action, count(*)::int AS n FROM audit_log
+          WHERE target = $1 AND action LIKE 'support.%' GROUP BY action`,
+        [t.reference],
+      );
+      const byAction = Object.fromEntries(
+        counts.map((c: { action: string; n: number }) => [c.action, c.n]),
+      );
+      expect(byAction['support.closed']).toBe(3);
+      expect(byAction['support.reopened']).toBe(2);
     });
 
     it('TC-M1-126 resend rotates the link; with no reply it sends the confirmation', async () => {
@@ -901,7 +928,7 @@ describe('Support tickets on a real database (integration)', () => {
           expect(row.actor_id).toBe(adminId);
         }
       }
-      // Send and close logs both the reply and the close; the second close is a no-op.
+      // Two closes took effect (send and close, then close after the reopen), so two rows.
       expect(await auditRows('support.closed', t.reference)).toHaveLength(2);
       const all = await db.query(
         `SELECT details::text AS d, target FROM audit_log WHERE target = $1`,
@@ -926,15 +953,99 @@ describe('Support tickets on a real database (integration)', () => {
       expect(resent.body.lastEmailError).toBeNull();
       expect(email.sent[email.sent.length - 1].text).toContain('Hello again');
 
-      // An unexpected error is recorded generically, and a failed resend keeps the ticket as it was.
+      // A resend that fails still cut off the old link (that is its job) and records the error;
+      // the status and the conversation stay as they were. A later resend gives a working link.
+      const before = lastLinkToken();
       const spy = jest.spyOn(email, 'send').mockRejectedValueOnce(new Error('boom: secret text'));
       try {
         const failed = await post(`/${t.id}/resend-email`);
         expect(failed.status).toBe(200);
         expect(failed.body.lastEmailError).toBe('E-mail could not be sent (unexpected error)');
+        expect(failed.body.status).toBe('answered');
+        expect(failed.body.messages).toHaveLength(2);
       } finally {
         spy.mockRestore();
       }
+      expect((await api().get(`/api/v1/support/by-token/${before}`)).status).toBe(404);
+      const fixed = await post(`/${t.id}/resend-email`);
+      expect(fixed.body.lastEmailError).toBeNull();
+      expect((await api().get(`/api/v1/support/by-token/${lastLinkToken()}`)).status).toBe(200);
+    });
+
+    it('TC-M1-131 resend is refused for a request closed more than 30 days ago', async () => {
+      const t = await made('expired-resend@gmail.com');
+      await db.query(
+        `UPDATE support_tickets SET status = 'closed', closed_at = now() - interval '31 days' WHERE id = $1`,
+        [t.id],
+      );
+      const [{ access_token_hash: hashBefore }] = await db.query(
+        `SELECT access_token_hash FROM support_tickets WHERE id = $1`,
+        [t.id],
+      );
+      const sent = email.sent.length;
+      const res = await post(`/${t.id}/resend-email`);
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('CONFLICT');
+      expect(res.body.message).toBe(
+        'This request was closed more than 30 days ago. Reopen it or send a reply to give the student a working link.',
+      );
+      expect(email.sent).toHaveLength(sent);
+      const [{ access_token_hash: hashAfter }] = await db.query(
+        `SELECT access_token_hash FROM support_tickets WHERE id = $1`,
+        [t.id],
+      );
+      expect(hashAfter).toBe(hashBefore);
+      await new Promise((r) => setTimeout(r, 300));
+      const rows = await db.query(
+        `SELECT 1 FROM audit_log WHERE action = 'support.email_resent' AND target = $1`,
+        [t.reference],
+      );
+      expect(rows).toHaveLength(0);
+
+      // Reopening makes the link usable again, and then a resend works.
+      expect((await post(`/${t.id}/reopen`)).status).toBe(200);
+      expect((await post(`/${t.id}/resend-email`)).status).toBe(200);
+      expect(email.sent).toHaveLength(sent + 1);
+    });
+
+    it('TC-M1-132 a reply whose e-mail fails keeps the current link working', async () => {
+      const t = await made('reply-fail-link@gmail.com');
+      email.failNext();
+      const res = await post(`/${t.id}/replies`, { message: 'You are back in.' });
+      expect(res.status).toBe(200);
+      expect(res.body.lastEmailError).toBe('E-mail could not be sent (fake outage)');
+      // The student never got a new link, so the old one still works and shows the reply.
+      const thread = await api().get(`/api/v1/support/by-token/${t.token}`);
+      expect(thread.status).toBe(200);
+      expect(thread.body.status).toBe('answered');
+      expect(thread.body.messages[1]).toMatchObject({ author: 'staff', body: 'You are back in.' });
+
+      // A resend then rotates the link as usual.
+      const resent = await post(`/${t.id}/resend-email`);
+      expect(resent.body.lastEmailError).toBeNull();
+      expect((await api().get(`/api/v1/support/by-token/${t.token}`)).status).toBe(404);
+      expect((await api().get(`/api/v1/support/by-token/${lastLinkToken()}`)).status).toBe(200);
+    });
+
+    it('TC-M1-133 send and close on a closed request keeps the first closing time and logs one close', async () => {
+      const t = await made('reclose@gmail.com');
+      await post(`/${t.id}/close`);
+      const [first] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
+      await new Promise((r) => setTimeout(r, 30));
+      const res = await post(`/${t.id}/replies`, { message: 'One more note', close: true });
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('closed');
+      const [second] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [
+        t.id,
+      ]);
+      expect((second.closed_at as Date).getTime()).toBe((first.closed_at as Date).getTime());
+      await auditRows('support.replied', t.reference);
+      await new Promise((r) => setTimeout(r, 200));
+      const [{ n }] = await db.query(
+        `SELECT count(*)::int AS n FROM audit_log WHERE action = 'support.closed' AND target = $1`,
+        [t.reference],
+      );
+      expect(n).toBe(1);
     });
   });
 });

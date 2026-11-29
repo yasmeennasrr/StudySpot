@@ -90,9 +90,9 @@ export class StaffReplyDto {
 
   /** Send and close in one step. */
   @IsOptional()
-  // Keep the raw value: implicit conversion would turn "false" into true (Boolean("false")).
-  @Type(() => String)
-  @Transform(({ value }) => (value === 'true' ? true : value === 'false' ? false : value))
+  // Read the raw JSON value: implicit conversion would turn "false" into true. Only a real
+  // boolean passes.
+  @Transform(({ obj }: { obj: { close?: unknown } }) => obj.close)
   @IsBoolean()
   close?: boolean;
 }
