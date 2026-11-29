@@ -22,4 +22,20 @@ describe('TC-M1-107 request logs hide link tokens', () => {
     expect(redactUrl('/api/v1/venues?q=cafe')).toBe('/api/v1/venues?q=cafe');
     expect(redactUrl('/api/v1/venue/receipt-codes')).toBe('/api/v1/venue/receipt-codes');
   });
+
+  it('pins edge cases', () => {
+    expect(redactUrl('/api/v1/support/by-token/TOK/')).toBe('/api/v1/support/by-token/[redacted]/');
+    expect(redactUrl('/api/v1/support/by-token/TOK')).toBe('/api/v1/support/by-token/[redacted]');
+    expect(redactUrl('/api/v1/coupons/by-token/TOK/activate')).toBe(
+      '/api/v1/coupons/by-token/[redacted]/activate',
+    );
+    expect(redactUrl('/receiptX/abc')).toBe('/receiptX/abc');
+    expect(redactUrl('/api/v1/receipt/TOK')).toBe('/api/v1/receipt/[redacted]');
+    expect(redactUrl('/Support/By-Token/TOK/messages')).toBe(
+      '/Support/By-Token/[redacted]/messages',
+    );
+    expect(redactUrl('https://host/api/v1/coupons/by-token/TOK')).toBe(
+      'https://host/api/v1/coupons/by-token/[redacted]',
+    );
+  });
 });

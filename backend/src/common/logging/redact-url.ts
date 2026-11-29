@@ -1,11 +1,11 @@
 const REDACTED = '[redacted]';
 
-/** Path prefixes whose next segment is a secret link token. */
+/** Path prefixes whose next segment is a secret link token (routing is case-insensitive). */
 const TOKEN_PATHS: RegExp[] = [
-  /(\/support\/by-token\/)[^/?#]+/,
-  /(\/coupons\/by-token\/)[^/?#]+/,
-  /(\/receipt-codes\/)[^/?#]+(?=\/(?:scan|survey)(?:[/?#]|$))/,
-  /^(\/receipt\/)[^/?#]+/,
+  /(\/support\/by-token\/)[^/?#]+/gi,
+  /(\/coupons\/by-token\/)[^/?#]+/gi,
+  /(\/receipt-codes\/)[^/?#]+(?=\/(?:scan|survey)(?:[/?#]|$))/gi,
+  /(\/receipt\/)[^/?#]+/gi,
 ];
 
 /** Replace link tokens in a request URL so they never reach the logs. */
