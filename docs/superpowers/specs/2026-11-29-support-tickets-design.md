@@ -82,6 +82,8 @@ Indexes: (status, last_message_at desc), (reply_email), (account_email).
 | body | text | requester 1–2000 characters, staff 1–4000, trimmed |
 | created_at | timestamptz | |
 
+Index: (ticket_id, created_at), for loading a conversation in order.
+
 ### 4.2 Statuses
 
 ```

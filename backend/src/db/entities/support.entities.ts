@@ -12,7 +12,8 @@ import { UserEntity } from './user.entities';
 
 /** Support requests from people who cannot sign in (design 2026-11-29, section 4.1). */
 @Entity({ name: 'support_tickets' })
-@Index('ix_support_tickets_status_last', ['status', 'lastMessageAt'])
+/** (status, last_message_at DESC) for the staff list; the DESC order lives in the migration. */
+@Index('ix_support_tickets_status_last', { synchronize: false })
 @Index('ix_support_tickets_reply_email', ['replyEmail'])
 @Index('ix_support_tickets_account_email', ['accountEmail'])
 export class SupportTicketEntity {
