@@ -51,5 +51,5 @@ textarea { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid
 textarea:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .reply-foot { margin: 6px 0 12px; }
 .reply-foot p { margin: 0; }
-.notice:empty { display: none; }
+.notice:empty { margin: 0; padding: 0; background: none; border: 0; }
 .notice { margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); }

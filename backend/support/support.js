@@ -27,6 +27,7 @@
   }
   function validThread(b) { return !!b && typeof b === 'object' && Array.isArray(b.messages); }
   function when(iso) {
+    if (!iso) return '';
     var d = new Date(iso);
     if (isNaN(d.getTime())) return typeof iso === 'string' ? iso : '';
     return d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
