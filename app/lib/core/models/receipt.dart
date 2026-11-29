@@ -47,7 +47,7 @@ bool isReceiptToken(String value) => _token.hasMatch(value);
 /// The app route for a receipt code.
 String receiptRoute(String token) => '/receipt/$token';
 
-/// True for '/receipt/<token>': the place a receipt link opens.
+/// True for '/receipt/{token}': the place a receipt link opens.
 bool isReceiptRoute(String location) {
   const prefix = '/receipt/';
   return location.startsWith(prefix) &&
@@ -55,8 +55,8 @@ bool isReceiptRoute(String location) {
 }
 
 /// The token in whatever the student pasted or the camera gave: the bare
-/// token, the printed link (https://…/receipt/<token>), the app link
-/// (studyspot://open/receipt/<token>) or the web app link (…/#/receipt/<token>).
+/// token, the printed link (https://…/receipt/{token}), the app link
+/// (studyspot://open/receipt/{token}) or the web app link (…/#/receipt/{token}).
 /// Null when there is none.
 String? receiptTokenFrom(String input) {
   final text = input.trim();

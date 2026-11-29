@@ -23,7 +23,7 @@ Future<void> pumpFrames(WidgetTester tester, [int frames = 10]) async {
 }
 
 /// What the OS does when the phone camera opens a receipt link: it hands the
-/// app the path /receipt/<token> (app link or studyspot://open/receipt/...).
+/// app the path /receipt/{token} (app link or studyspot://open/receipt/...).
 Future<void> openLink(WidgetTester tester, String location) async {
   GoRouter.of(tester.element(find.byType(Navigator).first)).go(location);
   await pumpFrames(tester);

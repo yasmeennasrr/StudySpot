@@ -155,6 +155,7 @@ class SurveySheet extends StatelessWidget {
 /// clears it. Shared by the in-app survey (PB-17) and the receipt survey (PB-23).
 class SurveyQuestion extends StatelessWidget {
   const SurveyQuestion({
+    super.key,
     required this.keyPrefix,
     required this.title,
     required this.value,
