@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../models/auth.dart';
 import '../models/noise.dart';
 import '../models/preferences.dart';
+import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
 import '../models/review.dart';
@@ -108,6 +109,18 @@ abstract class ApiClient {
   // Surveys (PB-17)
   /// Submit at least one optional crowd, noise, or Wi-Fi answer for a venue.
   Future<StoredSurvey> submitSurvey(String venueId, SurveyAnswers answers);
+
+  // Receipt surveys (M6: PB-22, PB-23, UC-09)
+  /// POST /receipt-codes/{token}/scan: opens the survey of a scanned receipt.
+  /// The first account to open a code owns it and gets 10 minutes; the same
+  /// account may open it again. Failures carry ApiError.reason:
+  /// RECEIPT_INVALID, RECEIPT_EXPIRED, RECEIPT_USED, RECEIPT_CLAIMED,
+  /// VENUE_UNAVAILABLE.
+  Future<ReceiptCode> openReceiptCode(String token);
+
+  /// POST /receipt-codes/{token}/survey: once, by the owner, within the
+  /// 10 minutes. Points are awarded by the backend (pointsAwarded).
+  Future<StoredSurvey> submitReceiptSurvey(String token, SurveyAnswers answers);
 
   // StudyMatch (M2: PB-29, UC-05)
   /// POST /studymatch. Send [lat]/[lng] only when location is granted (AI-003).
