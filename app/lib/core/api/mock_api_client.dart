@@ -854,7 +854,8 @@ class MockApiClient extends ApiClient {
     required String message,
   }) async {
     await _step();
-    if (message.trim().isEmpty || message.length > 2000) {
+    final text = message.trim();
+    if (text.isEmpty || text.length > 2000) {
       throw const ApiError(
         code: 'INVALID_INPUT',
         statusCode: 400,

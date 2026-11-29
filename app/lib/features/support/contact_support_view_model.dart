@@ -58,7 +58,8 @@ class ContactSupportViewModel extends ViewModel {
   void setReplyEmail(String v) {
     _replyEdited = true;
     replyEmail = v;
-    if (errors.remove('replyEmail') != null) notify();
+    errors.remove('replyEmail');
+    notify();
   }
 
   void setMessage(String v) {

@@ -85,6 +85,12 @@ class _AccountViewState extends State<AccountView> {
             title: const Text('“Are you here?” check-ins'),
             onTap: () => context.push('/presence?onboarding=false'),
           ),
+          ListTile(
+            key: const Key('account_support'),
+            leading: const Icon(Icons.support_agent),
+            title: const Text('Contact support'),
+            onTap: () => context.push('/support?topic=other'),
+          ),
           const Divider(),
           ListTile(
             key: const Key('account_signout'),

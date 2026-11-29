@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/models/support.dart';
 import '../../core/services.dart';
-import '../../core/widgets/back_or_home_button.dart';
 import '../../core/widgets/view_model_builder.dart';
 import 'contact_support_view_model.dart';
 import 'repository.dart';
@@ -38,11 +37,12 @@ class ContactSupportView extends StatelessWidget {
         );
       },
       builder: (context, vm) {
+        // Back and Done agree: go back, or else home / sign-in (a suspended
+        // student has no home to go to).
         void done() {
           if (context.canPop()) {
             context.pop();
           } else {
-            // A suspended student has no home to go to.
             context.go(
               AppScope.of(context).session.isSignedIn ? '/home' : '/signin',
             );
@@ -51,7 +51,7 @@ class ContactSupportView extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            leading: const BackOrHomeButton(),
+            leading: BackButton(onPressed: done),
             title: const Text('Contact support'),
           ),
           body: SafeArea(
@@ -99,19 +99,22 @@ class ContactSupportView extends StatelessWidget {
       InputDecorator(
         decoration: const InputDecoration(labelText: 'What is this about?'),
         child: DropdownButtonHideUnderline(
-          child: DropdownButton<SupportTopic>(
-            key: const Key('support_topic'),
-            value: vm.topic,
-            isExpanded: true,
-            items: [
-              for (final t in SupportTopic.values)
-                DropdownMenuItem(value: t, child: Text(t.label)),
-            ],
-            onChanged: vm.busy
-                ? null
-                : (t) {
-                    if (t != null) vm.setTopic(t);
-                  },
+          child: Semantics(
+            label: 'What is this about?',
+            child: DropdownButton<SupportTopic>(
+              key: const Key('support_topic'),
+              value: vm.topic,
+              isExpanded: true,
+              items: [
+                for (final t in SupportTopic.values)
+                  DropdownMenuItem(value: t, child: Text(t.label)),
+              ],
+              onChanged: vm.busy
+                  ? null
+                  : (t) {
+                      if (t != null) vm.setTopic(t);
+                    },
+            ),
           ),
         ),
       ),
@@ -160,7 +163,7 @@ class ContactSupportView extends StatelessWidget {
       ],
       FilledButton(
         key: const Key('support_send'),
-        onPressed: vm.canSubmit ? vm.submit : null,
+        onPressed: vm.canSubmit ? () => vm.submit() : null,
         child: vm.busy
             ? const SizedBox(
                 height: 20,

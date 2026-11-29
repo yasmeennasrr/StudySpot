@@ -9,6 +9,7 @@ import 'token_store.dart';
 class Session extends ViewModel {
   Session({required this.api, required this.tokens}) {
     api.onUnauthorized = handleExpired;
+    api.onAccountSuspended = handleSuspended;
   }
 
   final ApiClient api;
@@ -19,6 +20,14 @@ class Session extends ViewModel {
 
   /// Shown once on the sign-in screen after the backend ended the session.
   String? expiredMessage;
+
+  /// True when [expiredMessage] is there because the account was suspended, so
+  /// the sign-in screen can offer Contact support. Reset by [signIn].
+  bool expiredBecauseSuspended = false;
+
+  /// The e-mail of the account that was just suspended, so Contact support can
+  /// be prefilled after the session is gone.
+  String? lastEmail;
 
   /// M1 one sign-in: true while a staff member who just signed in chooses
   /// between the app and the Staff Console, so the router keeps them on the
@@ -39,6 +48,8 @@ class Session extends ViewModel {
     user = result.user;
     _signedIn = true;
     expiredMessage = null;
+    expiredBecauseSuspended = false;
+    lastEmail = null;
     notify();
   }
 
@@ -78,6 +89,21 @@ class Session extends ViewModel {
     user = null;
     _signedIn = false;
     expiredMessage = 'Your session has ended. Please sign in again.';
+    notify();
+  }
+
+  /// The backend answered 403 ACCOUNT_SUSPENDED to a signed-in call: the
+  /// account was suspended during the session. Signs out like [handleExpired],
+  /// but keeps the e-mail and says why. Does nothing when nobody is signed in.
+  void handleSuspended() {
+    if (!_signedIn) return;
+    lastEmail = user?.email;
+    tokens.clear();
+    user = null;
+    _signedIn = false;
+    expiredMessage =
+        'This account has been suspended. Contact support if you think this is a mistake.';
+    expiredBecauseSuspended = true;
     notify();
   }
 }
