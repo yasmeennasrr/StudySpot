@@ -6,7 +6,7 @@ import '../../core/models/venue.dart';
 
 /// PB-09 / FR-014, FR-015: venues as pins on an OpenStreetMap map; tapping a
 /// pin opens the venue's details. Shows the same results as the list.
-class VenueMap extends StatelessWidget {
+class VenueMap extends StatefulWidget {
   const VenueMap({
     super.key,
     required this.venues,
@@ -27,14 +27,35 @@ class VenueMap extends StatelessWidget {
   /// Cairo, when there is nothing to show.
   static const _cairo = LatLng(30.0444, 31.2357);
 
+  static const _minZoom = 3.0;
+  static const _maxZoom = 18.0;
+
+  @override
+  State<VenueMap> createState() => _VenueMapState();
+}
+
+class _VenueMapState extends State<VenueMap> {
+  final MapController _mapController = MapController();
+
+  void _zoomBy(double amount) {
+    final camera = _mapController.camera;
+    final zoom = (camera.zoom + amount)
+        .clamp(VenueMap._minZoom, VenueMap._maxZoom)
+        .toDouble();
+    _mapController.move(camera.center, zoom);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final points = [for (final v in venues) LatLng(v.lat!, v.lng!)];
+    final points = [for (final v in widget.venues) LatLng(v.lat!, v.lng!)];
     final scheme = Theme.of(context).colorScheme;
     return FlutterMap(
+      mapController: _mapController,
       options: MapOptions(
         backgroundColor: scheme.surfaceContainerHigh,
-        initialCenter: points.isEmpty ? _cairo : points.first,
+        minZoom: VenueMap._minZoom,
+        maxZoom: VenueMap._maxZoom,
+        initialCenter: points.isEmpty ? VenueMap._cairo : points.first,
         initialZoom: 13,
         initialCameraFit: points.length < 2
             ? null
@@ -45,21 +66,21 @@ class VenueMap extends StatelessWidget {
               ),
       ),
       children: [
-        if (showTiles)
+        if (widget.showTiles)
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'edu.aucegypt.studyspot',
           ),
         MarkerLayer(
           markers: [
-            for (final v in venues)
+            for (final v in widget.venues)
               Marker(
                 point: LatLng(v.lat!, v.lng!),
                 width: 44,
                 height: 44,
                 child: Tooltip(
                   message: v.name,
-                  child: markerInteractive
+                  child: widget.markerInteractive
                       ? IconButton(
                           key: Key('pin_${v.id}'),
                           style: IconButton.styleFrom(
@@ -71,7 +92,7 @@ class VenueMap extends StatelessWidget {
                             ),
                           ),
                           icon: const Icon(Icons.local_cafe_outlined, size: 20),
-                          onPressed: () => onOpen(v),
+                          onPressed: () => widget.onOpen(v),
                         )
                       : DecoratedBox(
                           decoration: BoxDecoration(
@@ -98,9 +119,37 @@ class VenueMap extends StatelessWidget {
               ),
           ],
         ),
+        Align(
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Material(
+              color: scheme.surfaceContainerLowest.withValues(alpha: 0.94),
+              elevation: 2,
+              borderRadius: BorderRadius.circular(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: const Key('map_zoom_in'),
+                    tooltip: 'Zoom in',
+                    icon: const Icon(Icons.add),
+                    onPressed: () => _zoomBy(1),
+                  ),
+                  IconButton(
+                    key: const Key('map_zoom_out'),
+                    tooltip: 'Zoom out',
+                    icon: const Icon(Icons.remove),
+                    onPressed: () => _zoomBy(-1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         // OpenStreetMap's required credit. Our own small label rather than
         // SimpleAttributionWidget, whose Row overflows on narrow phones.
-        if (showTiles) const _OsmCredit(),
+        if (widget.showTiles) const _OsmCredit(),
       ],
     );
   }
