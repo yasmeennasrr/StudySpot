@@ -4,11 +4,11 @@
 
 ## Summary
 
-**402** test cases: **387** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**412** test cases: **397** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 147 | 142 | 1 | 4 | 147 |
+| M1 | 157 | 152 | 1 | 4 | 157 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -19,11 +19,11 @@
 | Level | Test cases |
 | --- | ---: |
 | API layer | 10 |
-| Integration | 148 |
+| Integration | 155 |
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
-| Unit | 204 |
+| Unit | 207 |
 | Unit (app) | 13 |
 | Widget | 16 |
 | Widget (app) | 4 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133, TC-M1-134, TC-M1-135, TC-M1-140, TC-M1-141, TC-M1-142, TC-M1-143, TC-M1-144, TC-M1-145, TC-M1-146, TC-M1-147, TC-M1-148, TC-M1-149, TC-M1-150, TC-M1-151 | Unit, Integration | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108, TC-M1-109, TC-M1-110, TC-M1-111, TC-M1-112, TC-M1-113, TC-M1-114, TC-M1-115, TC-M1-116, TC-M1-117, TC-M1-118, TC-M1-119, TC-M1-120, TC-M1-121, TC-M1-122, TC-M1-123, TC-M1-124, TC-M1-125, TC-M1-126, TC-M1-127, TC-M1-128, TC-M1-129, TC-M1-130, TC-M1-131, TC-M1-132, TC-M1-133, TC-M1-134, TC-M1-135, TC-M1-140, TC-M1-141, TC-M1-142, TC-M1-143, TC-M1-144, TC-M1-145, TC-M1-146, TC-M1-147, TC-M1-148, TC-M1-149, TC-M1-150, TC-M1-151, TC-M1-152, TC-M1-153, TC-M1-154, TC-M1-155, TC-M1-156, TC-M1-157, TC-M1-158, TC-M1-159, TC-M1-160, TC-M1-161 | Unit, Integration | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -621,6 +621,16 @@
 | TC-M1-149 | SUP (support design 2026-11-29) | Equivalence partitioning | Integration | pass | `app/test/features/support/contact_support_test.dart` |
 | TC-M1-150 | SUP (support design 2026-11-29) | Use case testing | Integration | pass | `app/test/features/support/contact_support_test.dart` |
 | TC-M1-151 | SUP (support design 2026-11-29) | Equivalence partitioning | Unit | pass | `app/test/core/router_test.dart` |
+| TC-M1-152 | SUP (support design 2026-11-29) | Equivalence partitioning | Unit | pass | `app/test/features/auth/auth_view_models_test.dart` |
+| TC-M1-153 | SUP (support design 2026-11-29) | Use case testing | Integration | pass | `app/test/features/support/support_entry_test.dart` |
+| TC-M1-154 | SUP (support design 2026-11-29) | Equivalence partitioning | Integration | pass | `app/test/features/support/support_entry_test.dart` |
+| TC-M1-155 | SUP (support design 2026-11-29) | Boundary value analysis (empty value) | Integration | pass | `app/test/features/support/support_entry_test.dart` |
+| TC-M1-156 | SUP (support design 2026-11-29) | Use case testing | Integration | pass | `app/test/features/support/support_entry_test.dart` |
+| TC-M1-157 | SUP (support design 2026-11-29) | Use case testing | Integration | pass | `app/test/features/support/support_entry_test.dart` |
+| TC-M1-158 | SUP (support design 2026-11-29) | Equivalence partitioning | Integration | pass | `app/test/features/support/contact_support_test.dart` |
+| TC-M1-159 | SUP (support design 2026-11-29) | Error guessing | Unit | pass | `app/test/features/support/contact_support_test.dart` |
+| TC-M1-160 | SUP (support design 2026-11-29) | Error guessing | Unit | pass | `app/test/features/support/contact_support_test.dart` |
+| TC-M1-161 | SUP (support design 2026-11-29) | Error guessing | Integration | pass | `app/test/features/support/contact_support_test.dart` |
 
 ## Sheet problems
 

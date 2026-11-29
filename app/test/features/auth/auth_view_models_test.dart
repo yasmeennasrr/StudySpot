@@ -32,6 +32,23 @@ void main() {
     expect(w.services.session.isSignedIn, isFalse);
   });
 
+  test('TC-M1-152 a suspended account sets the suspended flag; a wrong password does not', () async {
+    w.api.accounts['ali@aucegypt.edu'] = 'alipass123';
+    w.api.suspendedEmails.add('ali@aucegypt.edu');
+    final vm = SignInViewModel(repo)
+      ..setEmail('ali@aucegypt.edu')
+      ..setPassword('alipass123');
+    expect(await vm.submit(), isFalse);
+    expect(vm.suspended, isTrue);
+    expect(vm.generalError, startsWith('This account has been suspended.'));
+
+    vm.setPassword('wrong-password');
+    expect(await vm.submit(), isFalse);
+    expect(vm.suspended, isFalse);
+
+    expect(SignInViewModel(repo, suspendedNotice: true).suspended, isTrue);
+  });
+
   test('TC-M5-07 sign in with correct credentials signs in and stores the tokens', () async {
     final vm = SignInViewModel(repo)
       ..setEmail('dev@studyspot.test')

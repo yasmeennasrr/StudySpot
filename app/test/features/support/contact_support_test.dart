@@ -9,7 +9,7 @@ import 'package:studyspot/features/support/repository.dart';
 
 import '../../helpers.dart';
 
-/// SUP: the Contact support screen. TC-M1-145..TC-M1-150.
+/// SUP: the Contact support screen. TC-M1-145..TC-M1-150, TC-M1-158..TC-M1-161.
 void main() {
   late TestWorld w;
   late ContactSupportViewModel vm;
@@ -124,6 +124,63 @@ void main() {
     final account = tester.widget<TextField>(find.byKey(const Key('support_account_email')));
     expect(account.readOnly, isTrue);
     expect(account.controller!.text, 'dev@studyspot.test');
+  });
+
+  testWidgets('TC-M1-158 typing the account e-mail fills the reply e-mail field', (tester) async {
+    await openSupport(tester, '/support');
+
+    await tester.enterText(find.byKey(const Key('support_account_email')), 'ali@aucegypt.edu');
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byKey(const Key('support_reply_email'))).controller!.text,
+        'ali@aucegypt.edu');
+  });
+
+  test('TC-M1-159 server field errors show on their field; unknown ones become the general error', () async {
+    vm
+      ..setAccountEmail('a@x.com')
+      ..setMessage('Hello');
+    w.api.failNext = const ApiError(
+      code: 'INVALID_INPUT',
+      statusCode: 400,
+      message: 'Please check the highlighted fields.',
+      fieldErrors: {'message': 'Write between 1 and 2000 characters.'},
+    );
+    expect(await vm.submit(), isFalse);
+    expect(vm.errors['message'], 'Write between 1 and 2000 characters.');
+    expect(vm.generalError, isNull);
+
+    w.api.failNext = const ApiError(
+      code: 'INVALID_INPUT',
+      statusCode: 400,
+      message: 'Please check the highlighted fields.',
+      fieldErrors: {'topic': 'Unknown topic.'},
+    );
+    expect(await vm.submit(), isFalse);
+    expect(vm.errors, isEmpty);
+    expect(vm.generalError, 'Please check the highlighted fields.');
+  });
+
+  test('TC-M1-160 a second submit while the first is running sends nothing more', () async {
+    vm
+      ..setAccountEmail('a@x.com')
+      ..setMessage('Hello');
+    final first = vm.submit();
+    final second = await vm.submit();
+    expect(second, isFalse);
+    expect(await first, isTrue);
+    expect(w.api.supportTickets, hasLength(1));
+  });
+
+  testWidgets('TC-M1-161 signed in without a loaded user: the account e-mail is editable and prefilled from the link', (tester) async {
+    await w.tokens.save(accessToken: 'access', refreshToken: 'refresh');
+    await w.services.session.restore();
+    expect(w.services.session.isSignedIn, isTrue);
+    expect(w.services.session.user, isNull);
+    await openSupport(tester, '/support?email=ali@aucegypt.edu');
+
+    final account = tester.widget<TextField>(find.byKey(const Key('support_account_email')));
+    expect(account.readOnly, isFalse);
+    expect(account.controller!.text, 'ali@aucegypt.edu');
   });
 
   testWidgets('TC-M1-150 Done after sending returns to sign-in when signed out', (tester) async {
