@@ -11,3 +11,4 @@ export * from './conditions.contract';
 export * from './contribution.contracts';
 export * from './engagement.contracts';
 export * from './adapters.contracts';
+export * from './support.contract';

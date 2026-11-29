@@ -4,11 +4,11 @@
 
 ## Summary
 
-**362** test cases: **347** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**363** test cases: **348** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M1 | 107 | 102 | 1 | 4 | 107 |
+| M1 | 108 | 103 | 1 | 4 | 108 |
 | M2 | 75 | 74 | 1 | 0 | 75 |
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
@@ -23,7 +23,7 @@
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
-| Unit | 193 |
+| Unit | 194 |
 | Unit (app) | 13 |
 | Widget | 16 |
 | Widget (app) | 4 |
@@ -212,7 +212,7 @@
 | Referential integrity | TC-M1-55 | Integration | ✅ all pass |
 | SDS 5.1 | TC-M1-42 | Unit | ✅ all pass |
 | SDS 6 | TC-M1-26 | Integration | ✅ all pass |
-| SUP | TC-M1-106, TC-M1-107 | Unit | ✅ all pass |
+| SUP | TC-M1-106, TC-M1-107, TC-M1-108 | Unit | ✅ all pass |
 | USE-003 to USE-007 | TC-M2-61 | System (manual) | ❌ 1 failing |
 
 ## Test case → requirement
@@ -581,6 +581,7 @@
 | TC-M6-79 | QR-003, QR-006 | Use-case based + error guessing | Widget | not run | `app/test/features/receipt/receipt_flow_test.dart` |
 | TC-M6-80 | QR-002, QR-003, EIR-014, DC-007 | Manual (system, real devices) | System | not run | manual |
 | TC-M1-107 | SUP (support design 2026-11-29) | Use-case based | Unit | pass | `backend/test/unit/redact-url.spec.ts` |
+| TC-M1-108 | SUP (support design 2026-11-29) | Use-case based + boundary value analysis | Unit | pass | `backend/test/unit/support.rules.spec.ts` |
 
 ## Sheet problems
 
