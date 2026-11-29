@@ -535,6 +535,20 @@ describe('Support tickets on a real database (integration)', () => {
       return [];
     };
 
+    /** Polls audit_log every 50 ms (up to 3 s) until `expected` rows exist; returns the count. */
+    const auditCount = async (action: string, target: string, expected: number) => {
+      let n = 0;
+      for (let i = 0; i < 60; i += 1) {
+        [{ n }] = await db.query(
+          `SELECT count(*)::int AS n FROM audit_log WHERE action = $1 AND target = $2`,
+          [action, target],
+        );
+        if (n >= expected) break;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return n;
+    };
+
     beforeAll(async () => {
       const hash = await bcrypt.hash(STAFF_PASSWORD, 4);
       adminId = await seedUser({ email: 'support.admin@studyspot.test', role: 'admin' });
@@ -780,15 +794,9 @@ describe('Support tickets on a real database (integration)', () => {
       // A close of a closed request and a reopen of an open one change nothing and write no audit row.
       // Real changes: closed three times (send and close, then twice after a reopen), reopened twice.
       expect((await post(`/${t.id}/reopen`)).status).toBe(200);
-      for (let i = 0; i < 40; i += 1) {
-        const [{ n }] = await db.query(
-          `SELECT count(*)::int AS n FROM audit_log WHERE target = $1 AND action = 'support.reopened'`,
-          [t.reference],
-        );
-        if (n >= 2) break;
-        await new Promise((r) => setTimeout(r, 50));
-      }
-      await new Promise((r) => setTimeout(r, 200));
+      // Wait for the real rows; an extra row from a no-op would be written before the last ones.
+      expect(await auditCount('support.reopened', t.reference, 2)).toBe(2);
+      expect(await auditCount('support.closed', t.reference, 3)).toBe(3);
       const counts = await db.query(
         `SELECT action, count(*)::int AS n FROM audit_log
           WHERE target = $1 AND action LIKE 'support.%' GROUP BY action`,
@@ -995,15 +1003,11 @@ describe('Support tickets on a real database (integration)', () => {
         [t.id],
       );
       expect(hashAfter).toBe(hashBefore);
-      await new Promise((r) => setTimeout(r, 300));
-      const rows = await db.query(
-        `SELECT 1 FROM audit_log WHERE action = 'support.email_resent' AND target = $1`,
-        [t.reference],
-      );
-      expect(rows).toHaveLength(0);
-
-      // Reopening makes the link usable again, and then a resend works.
+      // Reopening makes the link usable again, and then a resend works. Its audit row, once
+      // written, shows the refused resend left none before it.
       expect((await post(`/${t.id}/reopen`)).status).toBe(200);
+      expect(await auditCount('support.reopened', t.reference, 1)).toBe(1);
+      expect(await auditCount('support.email_resent', t.reference, 0)).toBe(0);
       expect((await post(`/${t.id}/resend-email`)).status).toBe(200);
       expect(email.sent).toHaveLength(sent + 1);
     });
@@ -1039,13 +1043,28 @@ describe('Support tickets on a real database (integration)', () => {
         t.id,
       ]);
       expect((second.closed_at as Date).getTime()).toBe((first.closed_at as Date).getTime());
-      await auditRows('support.replied', t.reference);
-      await new Promise((r) => setTimeout(r, 200));
-      const [{ n }] = await db.query(
-        `SELECT count(*)::int AS n FROM audit_log WHERE action = 'support.closed' AND target = $1`,
-        [t.reference],
+      expect(await auditCount('support.replied', t.reference, 1)).toBe(1);
+      expect(await auditCount('support.closed', t.reference, 1)).toBe(1);
+
+      // A request closed more than 30 days ago: closing by reply starts the 30 days again, so
+      // the link in the e-mail works.
+      const old = await made('reclose-old@gmail.com');
+      await db.query(
+        `UPDATE support_tickets SET status = 'closed', closed_at = now() - interval '31 days' WHERE id = $1`,
+        [old.id],
       );
-      expect(n).toBe(1);
+      const again = await post(`/${old.id}/replies`, {
+        message: 'Sorry for the wait',
+        close: true,
+      });
+      expect(again.status).toBe(200);
+      const [fresh] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [
+        old.id,
+      ]);
+      expect(Date.now() - (fresh.closed_at as Date).getTime()).toBeLessThan(60_000);
+      const thread = await api().get(`/api/v1/support/by-token/${lastLinkToken()}`);
+      expect(thread.status).toBe(200);
+      expect(thread.body.status).toBe('closed');
     });
   });
 });

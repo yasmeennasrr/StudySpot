@@ -45,6 +45,7 @@ const TICKET_MISSING = 'This request was not found.';
 const STAFF_LIST_LIMIT = 200;
 const RESEND_EXPIRED =
   'This request was closed more than 30 days ago. Reopen it or send a reply to give the student a working link.';
+const LINK_NOT_SAVED = 'E-mail sent but the link could not be saved; resend it';
 const REFERENCE_CONSTRAINT = 'uq_support_tickets_reference';
 
 /** PostgreSQL unique violation on the reference (and only on the reference). */
@@ -285,6 +286,8 @@ export class SupportService implements ISupport {
       const locked = await this.lockTicket(manager, id);
       const now = this.clock.now();
       const wasClosed = locked.status === 'closed';
+      // Keep the first closing time only while that link still works; an expired one starts again.
+      const keepClosedAt = wasClosed && isLinkUsable(locked, now);
       await manager.save(
         manager.create(SupportMessageEntity, {
           ticketId: locked.id,
@@ -300,7 +303,7 @@ export class SupportService implements ISupport {
       // send leaves the student's current link working.
       await manager.update(SupportTicketEntity, locked.id, {
         status: close ? 'closed' : 'answered',
-        closedAt: close ? (wasClosed ? locked.closedAt : now) : null,
+        closedAt: close ? (keepClosedAt ? locked.closedAt : now) : null,
         lastMessageAt: now,
         updatedAt: now,
       });
@@ -549,6 +552,17 @@ export class SupportService implements ISupport {
       );
     } catch {
       this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
+      if (error === null && replaces) {
+        // The e-mail went out but its link could not be saved: say so, so staff can resend.
+        try {
+          await this.tickets.update(
+            { reference, accessTokenHash: currentHash },
+            { lastEmailError: LINK_NOT_SAVED },
+          );
+        } catch {
+          this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
+        }
+      }
     }
   }
 }
