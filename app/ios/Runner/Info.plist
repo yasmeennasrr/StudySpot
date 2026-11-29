@@ -32,6 +32,19 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- PB-22 / EIR-014: "Open in the StudySpot app" on the receipt link page,
+			     studyspot://open/receipt/<token>, opens the receipt survey. -->
+			<key>CFBundleURLName</key>
+			<string>edu.aucegypt.studyspot.receipt</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>studyspot</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
