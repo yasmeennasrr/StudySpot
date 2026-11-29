@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>StudySpot receipt codes</title>
+    <link rel="stylesheet" href="venue.css" />
+    <!-- PB-21 / UC-16: the venue code generator. No inline script (CSP from helmet). -->
+    <script defer src="vendor/qrcode.js"></script>
+    <script defer src="venue.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="brand no-print"><span class="brand-mark" aria-hidden="true">S</span> StudySpot for venues</header>
+
+      <section id="setup" class="card no-print">
+        <h1>Receipt codes</h1>
+        <p class="muted">
+          Print a one-time StudySpot code on a customer’s receipt. They scan it with their phone
+          camera and rate crowd, noise and Wi-Fi for points.
+        </p>
+        <form id="key-form">
+          <label for="api-key" class="label">Venue API key</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="ssv_…" required />
+          <p class="muted small">
+            From your StudySpot administrator. It stays in this browser tab only and is cleared
+            when you close it.
+          </p>
+          <button class="primary" type="submit">Use this key</button>
+        </form>
+      </section>
+
+      <section id="generator" class="card no-print" hidden>
+        <h1>New receipt code</h1>
+        <p class="muted small">Key <code id="key-hint"></code> · <button id="forget" class="link" type="button">Use another key</button></p>
+        <button id="new-code" class="primary" type="button">New code</button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="ticket" class="card ticket" hidden aria-live="polite">
+        <p class="label">Rate your visit on StudySpot</p>
+        <canvas id="qr" width="264" height="264" role="img" aria-label="QR code for this receipt"></canvas>
+        <p class="small">Scan with your phone camera. One use, one account; 10 minutes to answer once opened.</p>
+        <p class="small muted">Valid until <span id="valid-until"></span> if not scanned.</p>
+        <p class="link-text"><a id="link" href="#" rel="noopener"></a></p>
+        <div class="row no-print">
+          <button id="print" class="secondary" type="button">Print</button>
+          <button id="copy" class="secondary" type="button">Copy link</button>
+        </div>
+      </section>
+
+      <section id="history-card" class="card no-print" hidden>
+        <p class="label">Created in this tab</p>
+        <ol id="history" class="history"></ol>
+      </section>
+    </main>
+  </body>
+</html>
