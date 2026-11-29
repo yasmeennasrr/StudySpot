@@ -10,6 +10,7 @@ import '../models/preferences.dart';
 import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
+import '../models/support.dart';
 import '../models/review.dart';
 import '../models/survey.dart';
 import '../models/venue.dart';
@@ -58,6 +59,9 @@ class DioApiClient extends ApiClient {
       return await request();
     } on DioException catch (e) {
       final error = _toApiError(e);
+      if (error.reason == 'ACCOUNT_SUSPENDED' && !isAuthCall) {
+        onAccountSuspended?.call();
+      }
       if (!error.isUnauthenticated || isAuthCall) throw error;
       if (await _refreshTokens()) {
         try {
@@ -494,5 +498,29 @@ class DioApiClient extends ApiClient {
       () => _dio.post<dynamic>('/me/coupons/$couponId/activate'),
     );
     return Coupon.fromJson(_json(r));
+  }
+
+  @override
+  Future<String> createSupportTicket({
+    required SupportTopic topic,
+    required String accountEmail,
+    required String replyEmail,
+    required String message,
+  }) async {
+    // isAuthCall: the backend never answers 401 here (a stale token is just
+    // ignored), so there is nothing to refresh and no session to end.
+    final r = await _send(
+      () => _dio.post<dynamic>(
+        '/support/tickets',
+        data: {
+          'topic': topic.wire,
+          'accountEmail': accountEmail,
+          'replyEmail': replyEmail,
+          'message': message,
+        },
+      ),
+      isAuthCall: true,
+    );
+    return _json(r)['reference'] as String;
   }
 }

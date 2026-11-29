@@ -6,6 +6,7 @@ import '../models/preferences.dart';
 import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
+import '../models/support.dart';
 import '../models/review.dart';
 import '../models/survey.dart';
 import '../models/venue.dart';
@@ -24,6 +25,12 @@ class MockApiClient extends ApiClient {
 
   /// Staff roles: e-mail (lower case) -> 'admin' or 'moderator'. Others are users.
   final Map<String, String> roles = {};
+
+  /// Suspended accounts (e-mail, lower case): sign-in answers ACCOUNT_SUSPENDED.
+  final Set<String> suspendedEmails = {};
+
+  /// Every support request sent, as the app sent it (topic as its wire value).
+  final List<Map<String, String>> supportTickets = [];
 
   /// Staff Console sign-ins (M1 one sign-in), for tests.
   int staffSignInCalls = 0;
@@ -204,9 +211,18 @@ class MockApiClient extends ApiClient {
         message: 'E-mail or password is wrong. Please try again.',
       );
     }
+    if (suspendedEmails.contains(key)) throw _suspended;
     signedInEmail = key;
     return _tokensFor(key);
   }
+
+  static const _suspended = ApiError(
+    code: 'NOT_ALLOWED',
+    statusCode: 403,
+    message:
+        'This account has been suspended. Contact support if you think this is a mistake.',
+    reason: 'ACCOUNT_SUSPENDED',
+  );
 
   @override
   Future<String> staffSignIn({
@@ -847,4 +863,29 @@ class MockReceiptCode {
   String? ownerEmail;
   DateTime? openedAt;
   bool used = false;
+
+  @override
+  Future<String> createSupportTicket({
+    required SupportTopic topic,
+    required String accountEmail,
+    required String replyEmail,
+    required String message,
+  }) async {
+    await _step();
+    if (message.trim().isEmpty || message.length > 2000) {
+      throw const ApiError(
+        code: 'INVALID_INPUT',
+        statusCode: 400,
+        message: 'Please check the highlighted fields.',
+        fieldErrors: {'message': 'Write between 1 and 2000 characters.'},
+      );
+    }
+    supportTickets.add({
+      'topic': topic.wire,
+      'accountEmail': accountEmail,
+      'replyEmail': replyEmail,
+      'message': message,
+    });
+    return 'SUP-MOCK${supportTickets.length.toString().padLeft(2, '0')}';
+  }
 }
