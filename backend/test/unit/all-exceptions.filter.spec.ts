@@ -1,4 +1,10 @@
-import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  HttpException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import { AdapterUnavailableError, AppError } from '../../src/common/errors/app-error';
 import { AllExceptionsFilter } from '../../src/common/errors/all-exceptions.filter';
@@ -52,5 +58,23 @@ describe('AllExceptionsFilter', () => {
   it('TC-M1-07 gives every code a status', () => {
     for (const code of Object.values(ErrorCode))
       expect(HTTP_STATUS_BY_CODE[code]).toBeGreaterThanOrEqual(400);
+  });
+
+  it('TC-M1-107 hides link tokens in the unhandled-error log line', () => {
+    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const req = {
+      id: 'r1',
+      method: 'GET',
+      url: '/api/v1/support/by-token/SECRETTOKEN/messages?x=1',
+    };
+    const host = {
+      switchToHttp: () => ({ getRequest: () => req, getResponse: () => res }),
+    } as unknown as ArgumentsHost;
+    filter.catch(new Error('boom'), host);
+    const logged = JSON.stringify(errorSpy.mock.calls);
+    expect(logged).not.toContain('SECRETTOKEN');
+    expect(logged).toContain('/api/v1/support/by-token/[redacted]/messages?x=1');
+    errorSpy.mockRestore();
   });
 });

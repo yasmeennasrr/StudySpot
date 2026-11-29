@@ -2,6 +2,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@n
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AdapterUnavailableError, AppError } from './app-error';
+import { redactUrl } from '../logging/redact-url';
 import { ErrorBody, ErrorCode, HTTP_STATUS_BY_CODE } from './error-codes';
 
 const CODE_BY_HTTP_STATUS: Record<number, ErrorCode> = {
@@ -39,7 +40,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     ) {
       this.logger.error(
         { requestId: body.requestId, err: exception },
-        `Unhandled error on ${req?.method} ${req?.url}`,
+        `Unhandled error on ${req?.method} ${redactUrl(req?.url ?? '')}`,
       );
     }
     res.status(status).json(body);
