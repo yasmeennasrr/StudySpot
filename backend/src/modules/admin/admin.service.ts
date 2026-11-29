@@ -6,6 +6,7 @@ import { DataSource, Repository } from 'typeorm';
 import { AppError } from '../../common/errors/app-error';
 import { DomainEvent, type StaffActionEvent } from '../../common/events/domain-events';
 import { staffPasswordProblem, userPasswordProblem } from '../../common/password-rules';
+import { generateVenueApiKey } from '../../common/venue-api-key';
 import {
   CLOCK,
   CONDITIONS,
@@ -16,8 +17,10 @@ import {
   type IAdmin,
   type IClock,
   type IConditions,
+  type IssuedVenueKey,
   type RecentSurveyView,
   type ReportedReviewView,
+  type VenueKeyView,
 } from '../../contracts';
 import { UserEntity } from '../../db/entities';
 
@@ -25,6 +28,7 @@ import { UserEntity } from '../../db/entities';
 const BCRYPT_ROUNDS = 12;
 const ACCOUNT_MISSING = 'This account was not found. It may have been deleted.';
 const REVIEW_GONE = 'This review was not found, or a moderator removed it already.';
+const VENUE_MISSING = 'This venue was not found. It may have been removed.';
 const SURVEY_GONE = 'This survey was not found, or a moderator removed it already.';
 
 /** How many entries a list returns unless asked for fewer. */
@@ -51,7 +55,9 @@ interface AuthorRow {
  *   the venue's rating and list at once; a removed survey stops feeding conditions,
  *   and the venue's cached conditions are dropped so the change shows now.
  * - Dismissing keeps the review and clears its reports.
- * Venue keys come with PB-35.
+ * - Venue API keys (PB-35, FR-043, owner M6): issuing registers an active venue for
+ *   receipt codes and returns the key once; only its SHA-256 hash and prefix are
+ *   stored. One active key per venue; a new key revokes the old one at once.
  */
 @Injectable()
 export class AdminService implements IAdmin {
@@ -161,11 +167,104 @@ export class AdminService implements IAdmin {
     return toAccount({ ...user, suspended: false });
   }
 
-  async registerVenueKey(): Promise<{ apiKey: string }> {
-    throw AppError.notImplemented('Venue keys', 'Sprint 2');
+  async registerVenueKey(staffUserId: string, venueId: string): Promise<IssuedVenueKey> {
+    const key = generateVenueApiKey();
+    const now = this.clock.now();
+    const issued = await this.db.transaction(async (tx) => {
+      // Locking the venue row makes two administrators issuing at once take turns,
+      // so the venue never ends up with two active keys.
+      const [venue] = (await tx.query(
+        `SELECT id, name, active FROM venues WHERE id = $1 FOR UPDATE`,
+        [venueId],
+      )) as { id: string; name: string; active: boolean }[];
+      if (!venue) throw AppError.notFound(VENUE_MISSING);
+      if (!venue.active) {
+        throw AppError.conflict(
+          'This venue is closed in StudySpot, so it cannot create receipt codes. Reopen it first.',
+        );
+      }
+      const [, replacedKeys] = await tx.query(
+        `UPDATE venue_api_keys SET revoked_at = $2 WHERE venue_id = $1 AND revoked_at IS NULL`,
+        [venueId, now],
+      );
+      const [row] = (await tx.query(
+        `INSERT INTO venue_api_keys (venue_id, key_hash, key_prefix, created_at)
+         VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+        [venueId, key.keyHash, key.keyPrefix, now],
+      )) as { id: string; created_at: Date }[];
+      return {
+        apiKey: key.apiKey,
+        keyId: row.id,
+        keyPrefix: key.keyPrefix,
+        venueId,
+        venueName: venue.name,
+        createdAt: row.created_at.toISOString(),
+        replacedKeys: replacedKeys as number,
+      };
+    });
+    // The security log gets the prefix only, never the key.
+    this.staffAction(staffUserId, 'venue_key.issued', venueId, {
+      keyId: issued.keyId,
+      keyPrefix: issued.keyPrefix,
+      replacedKeys: issued.replacedKeys,
+    });
+    return issued;
   }
-  async revokeVenueKey(): Promise<void> {
-    throw AppError.notImplemented('Venue keys', 'Sprint 2');
+
+  async revokeVenueKey(staffUserId: string, venueId: string): Promise<{ revoked: number }> {
+    const [venue] = await this.db.query(`SELECT id FROM venues WHERE id = $1`, [venueId]);
+    if (!venue) throw AppError.notFound(VENUE_MISSING);
+    const [rows] = (await this.db.query(
+      `UPDATE venue_api_keys SET revoked_at = $2 WHERE venue_id = $1 AND revoked_at IS NULL
+       RETURNING key_prefix`,
+      [venueId, this.clock.now()],
+    )) as [{ key_prefix: string }[], number];
+    if (rows.length > 0) {
+      this.staffAction(staffUserId, 'venue_key.revoked', venueId, {
+        keyPrefixes: rows.map((r) => r.key_prefix),
+      });
+    }
+    return { revoked: rows.length };
+  }
+
+  async listVenueKeys(): Promise<VenueKeyView[]> {
+    const since = new Date(this.clock.now().getTime() - 24 * 3_600_000);
+    const rows: {
+      id: string;
+      name: string;
+      active: boolean;
+      key_id: string | null;
+      key_prefix: string | null;
+      key_created_at: Date | null;
+      revoked_keys: number;
+      codes_24h: number;
+    }[] = await this.db.query(
+      `SELECT v.id, v.name, v.active,
+              k.id AS key_id, k.key_prefix, k.created_at AS key_created_at,
+              (SELECT count(*)::int FROM venue_api_keys r
+                WHERE r.venue_id = v.id AND r.revoked_at IS NOT NULL) AS revoked_keys,
+              (SELECT count(*)::int FROM receipt_codes c
+                WHERE c.venue_id = v.id AND c.created_at > $1) AS codes_24h
+         FROM venues v
+         LEFT JOIN LATERAL (
+           SELECT id, key_prefix, created_at FROM venue_api_keys
+            WHERE venue_id = v.id AND revoked_at IS NULL
+            ORDER BY created_at DESC LIMIT 1
+         ) k ON true
+        ORDER BY v.active DESC, v.name, v.id`,
+      [since],
+    );
+    return rows.map((r) => ({
+      venueId: r.id,
+      venueName: r.name,
+      venueActive: r.active,
+      activeKey:
+        r.key_id && r.key_prefix && r.key_created_at
+          ? { keyId: r.key_id, keyPrefix: r.key_prefix, createdAt: r.key_created_at.toISOString() }
+          : null,
+      revokedKeys: r.revoked_keys,
+      codesLast24h: r.codes_24h,
+    }));
   }
 
   async listReportedReviews(limit = MODERATION_LIST_LIMIT): Promise<ReportedReviewView[]> {
