@@ -16,6 +16,8 @@
     ['account.created', 'Accounts created'],
     ['account.suspended', 'Accounts suspended'],
     ['account.reactivated', 'Accounts reactivated'],
+    ['venue_key.issued', 'Venue keys issued'],
+    ['venue_key.revoked', 'Venue keys revoked'],
   ];
   const ROLE_NAMES = { user: 'student', moderator: 'moderator', admin: 'administrator' };
   const REASONS = {
@@ -48,6 +50,10 @@
         return `Account suspended (${d.sessionsEnded || 0} session${d.sessionsEnded === 1 ? '' : 's'} ended)`;
       case 'account.reactivated':
         return 'Account reactivated';
+      case 'venue_key.issued':
+        return `Venue API key ${d.keyPrefix || ''}… issued${d.replacedKeys ? ', old key revoked' : ''}`;
+      case 'venue_key.revoked':
+        return `Venue API key revoked (${(d.keyPrefixes || []).map((p) => `${p}…`).join(', ')})`;
       default:
         return entry.action;
     }
