@@ -12,11 +12,13 @@ import { StaffAccountsController } from './staff-accounts.controller';
 import { StaffModerationController } from './staff-moderation.controller';
 import { StaffSecurityController } from './staff-security.controller';
 import { StaffSettingsController } from './staff-settings.controller';
+import { StaffVenueKeysController } from './staff-venue-keys.controller';
 
 /**
  * Administration & Moderation. Provides IAdmin. Uses IConditions (drop cached values
  * after a survey removal), IAudit, IConfig, IClock; publishes StaffAction -> Audit Log.
- * Owners: M1 (settings, security log, statistics), M4 (moderation, accounts).
+ * Owners: M1 (settings, security log, statistics), M4 (moderation, accounts),
+ * M6 (venue API keys, PB-35).
  */
 @Module({
   imports: [
@@ -32,6 +34,7 @@ import { StaffSettingsController } from './staff-settings.controller';
     StaffSecurityController,
     StaffModerationController,
     StaffAccountsController,
+    StaffVenueKeysController,
   ],
   providers: [{ provide: ADMIN, useClass: AdminService }],
   exports: [ADMIN],
