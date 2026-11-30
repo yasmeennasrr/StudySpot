@@ -16,17 +16,29 @@ class Session extends ViewModel {
   final TokenStore tokens;
 
   bool _signedIn = false;
-  AuthUser? user;
+  AuthUser? _user;
+
+  /// The signed-in account, when known. After an app restart it is null until
+  /// something loads it (AuthRepository.loadAccount). Setting a user also
+  /// remembers its e-mail in [lastEmail].
+  AuthUser? get user => _user;
+  set user(AuthUser? value) {
+    _user = value;
+    if (value != null) lastEmail = value.email;
+  }
 
   /// Shown once on the sign-in screen after the backend ended the session.
   String? expiredMessage;
 
   /// True when [expiredMessage] is there because the account was suspended, so
-  /// the sign-in screen can offer Contact support. Reset by [signIn].
+  /// the sign-in screen can offer Contact support. While it is true the router
+  /// sends the student to sign-in from any screen but Contact support. Reset by
+  /// the sign-in screen (which takes it), [signIn], [signOut] and [handleExpired].
   bool expiredBecauseSuspended = false;
 
-  /// The e-mail of the account that was just suspended, so Contact support can
-  /// be prefilled after the session is gone.
+  /// The e-mail of the account last known in this session. A suspension keeps
+  /// it, so Contact support can be prefilled after the session is gone. Cleared
+  /// by [signOut] and [handleExpired].
   String? lastEmail;
 
   /// M1 one sign-in: true while a staff member who just signed in chooses
@@ -45,11 +57,10 @@ class Session extends ViewModel {
   Future<void> signIn(AuthTokens result) async {
     await tokens.save(
         accessToken: result.accessToken, refreshToken: result.refreshToken);
-    user = result.user;
     _signedIn = true;
     expiredMessage = null;
     expiredBecauseSuspended = false;
-    lastEmail = null;
+    user = result.user;
     notify();
   }
 
@@ -79,6 +90,8 @@ class Session extends ViewModel {
     await tokens.clear();
     user = null;
     _signedIn = false;
+    lastEmail = null;
+    expiredBecauseSuspended = false;
     notify();
   }
 
@@ -88,16 +101,19 @@ class Session extends ViewModel {
     tokens.clear();
     user = null;
     _signedIn = false;
+    lastEmail = null;
+    expiredBecauseSuspended = false;
     expiredMessage = 'Your session has ended. Please sign in again.';
     notify();
   }
 
   /// The backend answered 403 ACCOUNT_SUSPENDED to a signed-in call: the
   /// account was suspended during the session. Signs out like [handleExpired],
-  /// but keeps the e-mail and says why. Does nothing when nobody is signed in.
+  /// but keeps the e-mail and says why. Does nothing when nobody is signed in,
+  /// so several calls refused at once end the session only once.
   void handleSuspended() {
     if (!_signedIn) return;
-    lastEmail = user?.email;
+    lastEmail = user?.email ?? lastEmail;
     tokens.clear();
     user = null;
     _signedIn = false;

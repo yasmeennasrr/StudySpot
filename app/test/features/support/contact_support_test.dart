@@ -16,7 +16,7 @@ void main() {
 
   setUp(() {
     w = TestWorld();
-    vm = ContactSupportViewModel(SupportRepository(w.api));
+    vm = ContactSupportViewModel(SupportRepository(w.api, w.services.session));
   });
 
   test('TC-M1-145 the reply e-mail follows the account e-mail until it is edited', () {
@@ -60,7 +60,7 @@ void main() {
     });
 
     final limited = ContactSupportViewModel(
-      SupportRepository(w.api),
+      SupportRepository(w.api, w.services.session),
       accountEmail: 'a@x.com',
     );
     w.api.failNext = const ApiError(
@@ -171,16 +171,46 @@ void main() {
     expect(w.api.supportTickets, hasLength(1));
   });
 
-  testWidgets('TC-M1-161 signed in without a loaded user: the account e-mail is editable and prefilled from the link', (tester) async {
+  testWidgets('TC-M1-161 signed in after a restart (no user yet): the account is loaded, '
+      'then its e-mail is locked and prefilled', (tester) async {
+    // After a restart only the tokens are known; the backend still knows whose they are.
     await w.tokens.save(accessToken: 'access', refreshToken: 'refresh');
     await w.services.session.restore();
+    w.api.signedInEmail = 'dev@studyspot.test';
     expect(w.services.session.isSignedIn, isTrue);
     expect(w.services.session.user, isNull);
-    await openSupport(tester, '/support?email=ali@aucegypt.edu');
 
+    // The view model shows a loading state, and Send waits, until the account is there.
+    final loading = ContactSupportViewModel(SupportRepository(w.api, w.services.session));
+    final load = loading.loadAccount();
+    expect(loading.loading, isTrue);
+    expect(loading.canSubmit, isFalse);
+    await load;
+    expect(loading.loading, isFalse);
+    expect(loading.accountEmailLocked, isTrue);
+    expect(loading.accountEmail, 'dev@studyspot.test');
+    expect(loading.replyEmail, 'dev@studyspot.test');
+    loading.dispose();
+
+    // On the screen: the e-mail from the link is replaced by the account's own, locked.
+    w.services.session.user = null;
+    await openSupport(tester, '/support?email=ali@aucegypt.edu');
+    expect(find.byKey(const Key('support_loading')), findsNothing);
     final account = tester.widget<TextField>(find.byKey(const Key('support_account_email')));
-    expect(account.readOnly, isFalse);
-    expect(account.controller!.text, 'ali@aucegypt.edu');
+    expect(account.readOnly, isTrue);
+    expect(account.controller!.text, 'dev@studyspot.test');
+    expect(w.services.session.user?.email, 'dev@studyspot.test');
+    expect(w.services.session.lastEmail, 'dev@studyspot.test');
+
+    // Signed out, nothing is loaded and the field stays editable.
+    final signedOut = TestWorld();
+    final guest = ContactSupportViewModel(
+      SupportRepository(signedOut.api, signedOut.services.session),
+      accountEmail: 'ali@aucegypt.edu',
+    );
+    await guest.loadAccount();
+    expect(guest.accountEmailLocked, isFalse);
+    expect(guest.accountEmail, 'ali@aucegypt.edu');
   });
 
   testWidgets('TC-M1-150 Done after sending returns to sign-in when signed out', (tester) async {

@@ -50,6 +50,9 @@ class _SearchViewState extends State<SearchView> {
   Future<void> _restoreDisplayName() async {
     try {
       final user = await _services.api.getMe();
+      // Remembered so that a suspension later in this session can still
+      // prefill Contact support (Session.handleSuspended).
+      if (_services.session.isSignedIn) _services.session.lastEmail = user.email;
       if (!mounted ||
           !_services.session.isSignedIn ||
           _services.session.user != null) {

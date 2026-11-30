@@ -285,6 +285,15 @@ String? appRedirect(
       location != '/location') {
     return _onboardingRoute('/presence', onboardingTarget);
   }
+  // The account was suspended during the session (Session.handleSuspended):
+  // go to sign-in from wherever the student was, also from a public screen, so
+  // they see why and can contact support. Contact support itself stays open.
+  // The sign-in screen takes the flag, so this happens once.
+  if (services.session.expiredBecauseSuspended &&
+      location != '/signin' &&
+      location != '/support') {
+    return '/signin';
+  }
   final signedIn = services.session.isSignedIn;
   if (!signedIn && isProtected(location)) {
     return '/signin?from=${Uri.encodeComponent(location)}';

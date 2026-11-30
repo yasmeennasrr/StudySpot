@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -98,6 +99,20 @@ class DioApiClient extends ApiClient {
     } on ApiError {
       return false;
     }
+  }
+
+  /// Before a call whose answer does not say when a token expired (the
+  /// support request ignores a stale token instead of answering 401): renew
+  /// the access token unless it is good for at least another minute. Never
+  /// ends the session. A refused or failed renewal leaves the stored tokens as
+  /// they are, and the next protected call deals with it as usual.
+  Future<void> _renewIfExpiring() async {
+    final access = await tokens.readAccessToken();
+    if (access == null) return; // signed out: nothing to renew
+    final expiry = jwtExpiry(access);
+    final soon = DateTime.now().add(const Duration(minutes: 1));
+    if (expiry != null && expiry.isAfter(soon)) return;
+    await _refreshTokens();
   }
 
   ApiError _toApiError(DioException e) {
@@ -507,8 +522,11 @@ class DioApiClient extends ApiClient {
     required String replyEmail,
     required String message,
   }) async {
-    // isAuthCall: the backend never answers 401 here (a stale token is just
-    // ignored), so there is nothing to refresh and no session to end.
+    // The backend never answers 401 here (a stale token is just ignored and
+    // the request counts as sent signed out), so renew an expiring token first
+    // to keep "sent while signed in" right. isAuthCall: nothing here ends the
+    // session.
+    await _renewIfExpiring();
     final r = await _send(
       () => _dio.post<dynamic>(
         '/support/tickets',
@@ -522,5 +540,22 @@ class DioApiClient extends ApiClient {
       isAuthCall: true,
     );
     return _json(r)['reference'] as String;
+  }
+}
+
+/// When the JWT [token] expires (its `exp` claim), or null when it cannot be
+/// read. Only a hint for renewing early: the backend still checks the token.
+DateTime? jwtExpiry(String token) {
+  final parts = token.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+    );
+    final exp = payload is Map ? payload['exp'] : null;
+    if (exp is! num) return null;
+    return DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+  } on FormatException {
+    return null;
   }
 }

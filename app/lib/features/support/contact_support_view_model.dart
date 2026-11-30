@@ -28,11 +28,14 @@ class ContactSupportViewModel extends ViewModel {
 
   /// True when the account e-mail is the signed-in student's own and cannot be
   /// changed.
-  final bool accountEmailLocked;
+  bool accountEmailLocked;
 
   final Map<String, String> errors = {};
   String? generalError;
   bool busy = false;
+
+  /// True while the signed-in account is being loaded (see [loadAccount]).
+  bool loading = false;
 
   /// The request reference once the request was sent, e.g. SUP-4F2K9Q.
   String? sentReference;
@@ -40,7 +43,25 @@ class ContactSupportViewModel extends ViewModel {
   /// Until the student edits the reply e-mail, it follows the account e-mail.
   bool _replyEdited = false;
 
-  bool get canSubmit => !busy && sentReference == null;
+  bool get canSubmit => !busy && !loading && sentReference == null;
+
+  /// Signed in, but the account is not known yet (after an app restart): load
+  /// it, then fill in and lock the account e-mail. Signed out, or when it
+  /// cannot be loaded, the field stays as it was and can be edited.
+  Future<void> loadAccount() async {
+    if (accountEmailLocked || !_repository.signedIn) return;
+    loading = true;
+    notify();
+    final own = await _repository.loadOwnEmail();
+    loading = false;
+    if (own != null) {
+      accountEmailLocked = true;
+      accountEmail = own;
+      if (!_replyEdited) replyEmail = own;
+      errors.remove('accountEmail');
+    }
+    notify();
+  }
 
   void setTopic(SupportTopic t) {
     topic = t;

@@ -10,6 +10,7 @@ import '../models/support.dart';
 import '../models/review.dart';
 import '../models/survey.dart';
 import '../models/venue.dart';
+import '../../features/auth/validators.dart';
 import 'api_client.dart';
 import 'api_error.dart';
 
@@ -29,8 +30,24 @@ class MockApiClient extends ApiClient {
   /// Suspended accounts (e-mail, lower case): sign-in answers ACCOUNT_SUSPENDED.
   final Set<String> suspendedEmails = {};
 
-  /// Every support request sent, as the app sent it (topic as its wire value).
+  /// Every support request sent, as the app sent it (topic as its wire value,
+  /// the message trimmed like the backend stores it).
   final List<Map<String, String>> supportTickets = [];
+
+  /// When true, a support request is refused with 429 RATE_LIMITED, as when
+  /// the reply e-mail already has three unresolved requests.
+  bool supportRateLimited = false;
+
+  /// Protected calls (by method name, e.g. 'getMe') that answer 403
+  /// ACCOUNT_SUSPENDED, as after a suspension during the session. Like the real
+  /// client, each such answer calls [onAccountSuspended] first.
+  final Set<String> suspendedCalls = {};
+
+  void _failIfSuspended(String call) {
+    if (!suspendedCalls.contains(call)) return;
+    onAccountSuspended?.call();
+    throw _suspended;
+  }
 
   /// Staff Console sign-ins (M1 one sign-in), for tests.
   int staffSignInCalls = 0;
@@ -281,6 +298,7 @@ class MockApiClient extends ApiClient {
   @override
   Future<AuthUser> getMe() async {
     await _step();
+    _failIfSuspended('getMe');
     return _tokensFor(_currentEmail()).user;
   }
 
@@ -292,6 +310,7 @@ class MockApiClient extends ApiClient {
     String? newPassword,
   }) async {
     await _step();
+    _failIfSuspended('updateMe');
     final email = _currentEmail();
     accountUpdates.add({
       'displayName': ?displayName,
@@ -349,6 +368,7 @@ class MockApiClient extends ApiClient {
   @override
   Future<Preferences> getPreferences() async {
     await _step();
+    _failIfSuspended('getPreferences');
     return preferences;
   }
 
@@ -855,19 +875,33 @@ class MockApiClient extends ApiClient {
   }) async {
     await _step();
     final text = message.trim();
-    if (text.isEmpty || text.length > 2000) {
-      throw const ApiError(
+    final fieldErrors = <String, String>{
+      'accountEmail': ?AuthValidators.email(accountEmail),
+      'replyEmail': ?AuthValidators.email(replyEmail),
+      if (text.isEmpty || text.length > 2000)
+        'message': 'Write between 1 and 2000 characters.',
+    };
+    if (fieldErrors.isNotEmpty) {
+      throw ApiError(
         code: 'INVALID_INPUT',
         statusCode: 400,
         message: 'Please check the highlighted fields.',
-        fieldErrors: {'message': 'Write between 1 and 2000 characters.'},
+        fieldErrors: fieldErrors,
+      );
+    }
+    if (supportRateLimited) {
+      throw const ApiError(
+        code: 'RATE_LIMITED',
+        statusCode: 429,
+        message:
+            'You already have open requests. Reply to one of those from the link we e-mailed you.',
       );
     }
     supportTickets.add({
       'topic': topic.wire,
       'accountEmail': accountEmail,
       'replyEmail': replyEmail,
-      'message': message,
+      'message': text,
     });
     return 'SUP-MOCK${supportTickets.length.toString().padLeft(2, '0')}';
   }

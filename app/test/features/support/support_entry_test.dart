@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyspot/app.dart';
+import 'package:studyspot/core/api/api_error.dart';
 import 'package:studyspot/core/models/support.dart';
 
 import '../../helpers.dart';
@@ -100,7 +101,8 @@ void main() {
     expect(account.controller!.text, 'dev@studyspot.test');
   });
 
-  testWidgets('TC-M1-157 a suspension during a session signs out and offers Contact support', (tester) async {
+  testWidgets('TC-M1-157 a suspension during a session, on a public screen, ends on sign-in '
+      'with the notice and Contact support', (tester) async {
     final session = w.services.session;
     session.handleSuspended();
     expect(session.expiredMessage, isNull, reason: 'not signed in: nothing happens');
@@ -110,21 +112,41 @@ void main() {
       await w.api.login(email: 'dev@studyspot.test', password: 'devpass123'),
     );
     final router = await start(tester);
-    router.go('/account');
+    router.go('/home');
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('signin_email')), findsNothing);
+    var transitions = 0;
+    session.addListener(() => transitions++);
 
-    session.handleSuspended();
+    // The account is suspended now: the next two protected calls get 403
+    // ACCOUNT_SUSPENDED. Explore is public, so only the suspension moves the student.
+    w.api.suspendedCalls.add('getMe');
+    for (var i = 0; i < 2; i++) {
+      await expectLater(
+        w.api.getMe(),
+        throwsA(isA<ApiError>().having((e) => e.reason, 'reason', 'ACCOUNT_SUSPENDED')),
+      );
+    }
+    expect(transitions, 1, reason: 'two refused calls end the session once');
     expect(session.isSignedIn, isFalse);
-    expect(session.expiredBecauseSuspended, isTrue);
     expect(session.lastEmail, 'dev@studyspot.test');
+    expect(await w.tokens.readAccessToken(), isNull);
+    expect(await w.tokens.readRefreshToken(), isNull);
     await tester.pumpAndSettle();
 
-    // The sign-in screen has taken the notice.
+    // Sign-in has taken the notice: shown once, with Contact support.
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/signin');
+    expect(find.byKey(const Key('signin_email')), findsOneWidget);
     expect(find.text(_suspendedText), findsOneWidget);
+    expect(session.expiredBecauseSuspended, isFalse);
 
     await tester.ensureVisible(find.byKey(const Key('signin_contact_support')));
     await tester.tap(find.byKey(const Key('signin_contact_support')));
     await tester.pumpAndSettle();
     expect(accountFieldText(tester), 'dev@studyspot.test');
+    final topic = tester.widget<DropdownButton<SupportTopic>>(
+      find.byKey(const Key('support_topic')),
+    );
+    expect(topic.value, SupportTopic.accountSuspended);
   });
 }

@@ -27,15 +27,18 @@ class ContactSupportView extends StatelessWidget {
     return ViewModelBuilder<ContactSupportViewModel>(
       create: (context) {
         final s = AppScope.of(context);
+        final repository = SupportRepository(s.api, s.session);
         // Signed in: the request is about this account, so it cannot be changed.
-        final ownEmail = s.session.isSignedIn ? s.session.user?.email : null;
+        final ownEmail = repository.knownOwnEmail;
         return ContactSupportViewModel(
-          SupportRepository(s.api),
+          repository,
           topic: topic,
           accountEmail: ownEmail ?? email,
           accountEmailLocked: ownEmail != null,
         );
       },
+      // Signed in after an app restart: load the account first (see the view model).
+      onReady: (vm) => vm.loadAccount(),
       builder: (context, vm) {
         // Back and Done agree: go back, or else home / sign-in (a suspended
         // student has no home to go to).
@@ -59,6 +62,18 @@ class ContactSupportView extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: vm.sentReference != null
                   ? _sent(context, vm, done)
+                  : vm.loading
+                  ? const [
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            key: Key('support_loading'),
+                            semanticsLabel: 'Loading your account',
+                          ),
+                        ),
+                      ),
+                    ]
                   : _form(context, vm),
             ),
           ),
@@ -96,25 +111,23 @@ class ContactSupportView extends StatelessWidget {
 
   List<Widget> _form(BuildContext context, ContactSupportViewModel vm) {
     return [
+      // One accessible label: the decorator's labelText (no extra Semantics).
       InputDecorator(
         decoration: const InputDecoration(labelText: 'What is this about?'),
         child: DropdownButtonHideUnderline(
-          child: Semantics(
-            label: 'What is this about?',
-            child: DropdownButton<SupportTopic>(
-              key: const Key('support_topic'),
-              value: vm.topic,
-              isExpanded: true,
-              items: [
-                for (final t in SupportTopic.values)
-                  DropdownMenuItem(value: t, child: Text(t.label)),
-              ],
-              onChanged: vm.busy
-                  ? null
-                  : (t) {
-                      if (t != null) vm.setTopic(t);
-                    },
-            ),
+          child: DropdownButton<SupportTopic>(
+            key: const Key('support_topic'),
+            value: vm.topic,
+            isExpanded: true,
+            items: [
+              for (final t in SupportTopic.values)
+                DropdownMenuItem(value: t, child: Text(t.label)),
+            ],
+            onChanged: vm.busy
+                ? null
+                : (t) {
+                    if (t != null) vm.setTopic(t);
+                  },
           ),
         ),
       ),
