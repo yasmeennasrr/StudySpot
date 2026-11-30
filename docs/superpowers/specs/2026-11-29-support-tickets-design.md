@@ -136,9 +136,11 @@ in passing; it's one function.)
 
 **Link lifetime:** the link works while the ticket is open or answered, and for 30 days
 after it is closed (checked against `closed_at`). After that the by-token routes answer
-`NOT_FOUND` with the "isn't valid" message. **Resend e-mail** issues a new token and
-replaces the stored hash, so the old link stops working. That gives admins a way to cut
-off a link that went to the wrong inbox.
+`NOT_FOUND` with the "isn't valid" message. **Resend e-mail** issues a new token and,
+once the e-mail went out, replaces the stored hash, so the old link stops working. That
+gives admins a way to cut off a link that went to the wrong inbox. Like a reply, a resend
+whose e-mail fails keeps the old hash (the old link keeps working) and records
+`last_email_error`.
 
 **Staff routes** (`@StaffOnly('admin')`, controller in `support` or `admin`, builder's choice)
 - `GET /api/v1/staff/support/tickets?status=&topic=&q=&limit=` (q matches reference,
@@ -201,7 +203,8 @@ and is never rendered as HTML, like accounts.js.
 Sent to reply_email, plain text plus simple HTML, with link `{PUBLIC_BASE_URL}/support/#t=<token>`.
 Use whatever base-URL setting the coupon e-mail already uses.
 - **Confirmation:** "We got your request SUP-XXXXXX. We'll reply to this address.
-  Open your request: <link>". Includes a copy of the student's message.
+  Open your request: <link>". It does not repeat the message, so the form can't be used
+  to send arbitrary text to any address.
 - **Reply:** "StudySpot support replied to SUP-XXXXXX", with the reply text and the link.
   Students don't get e-mails about their own replies.
 - The e-mails never say whether an account exists.
@@ -232,8 +235,8 @@ support"), with a reply box under it (max 2000). If the link is bad or unknown i
   / "Something else"), *Account e-mail*, *E-mail for replies* (starts as the account
   e-mail and keeps following it until the student edits it; hint: "We'll send a private
   link here. Use an inbox you can open."), and *Message* (2000 max, with a counter).
-  Uses the existing `validators.dart` for e-mail checks. Send stays disabled until the
-  form is valid.
+  Uses the existing `validators.dart` for e-mail checks. Send validates on tap and
+  shows field errors.
 - **Success:** "Request SUP-XXXXXX sent. Check <reply e-mail> for a link to follow your
   request." A Done button goes back.
 - **Errors:** `RATE_LIMITED` and network errors are shown with the backend's message
