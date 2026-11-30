@@ -97,21 +97,23 @@ export class SupportService implements ISupport {
       : normalizeEmail(input.accountEmail);
 
     // The lookup runs only when signed out, but never changes what the caller is told.
+    // Account e-mails are stored lower-cased (register, staff:create and the admin form all
+    // normalise them, and sign-in matches them exactly), so a plain match can use the index.
     let userId: string | null = signedIn?.id ?? null;
     if (!signedIn) {
-      const match = await this.users
-        .createQueryBuilder('u')
-        .select('u.id', 'id')
-        .where('lower(u.email) = :accountEmail', { accountEmail })
-        .getRawOne<{ id: string }>();
+      const match = await this.users.findOne({
+        where: { email: accountEmail },
+        select: { id: true },
+      });
       userId = match?.id ?? null;
     }
 
     for (let attempt = 1; attempt <= REFERENCE_ATTEMPTS; attempt += 1) {
       const token = newSupportToken();
       const reference = generateReference();
+      let ticketId: string;
       try {
-        await this.db.transaction(async (manager) => {
+        ticketId = await this.db.transaction(async (manager) => {
           // One request per reply address at a time, so two at once cannot both pass the cap.
           // The whole transaction reruns on a reference clash, so the lock and count rerun too.
           // The cap looks only at the requester's own reply address: it says nothing about accounts.
@@ -152,12 +154,13 @@ export class SupportService implements ISupport {
               createdAt: now,
             }),
           );
+          return ticket.id;
         });
       } catch (err) {
         if (isReferenceClash(err) && attempt < REFERENCE_ATTEMPTS) continue;
         throw err;
       }
-      await this.sendConfirmation(reference, replyEmail, message, token);
+      await this.sendConfirmation({ id: ticketId, reference }, replyEmail, token);
       return { reference };
     }
     throw AppError.unavailable('We could not save your request. Please try again in a moment.');
@@ -314,7 +317,7 @@ export class SupportService implements ISupport {
       this.staffAction(staffUserId, 'support.closed', ticket.reference, { ticketId: ticket.id });
     }
     await this.deliver(
-      ticket.reference,
+      ticket,
       token,
       () =>
         replyEmail({
@@ -362,43 +365,41 @@ export class SupportService implements ISupport {
 
   async resendEmail(staffUserId: string, id: string): Promise<SupportTicketDetail> {
     const token = newSupportToken();
-    const { ticket, latestReply, firstMessage } = await this.db.transaction(async (manager) => {
+    const { ticket, latestReply } = await this.db.transaction(async (manager) => {
       const locked = await this.lockTicket(manager, id);
       // A link that has expired cannot be revived by a new token: nothing changes, nothing is sent.
       if (!isLinkUsable(locked, this.clock.now())) throw AppError.conflict(RESEND_EXPIRED);
-      // The old link stops working: only the hash of the newest token is kept.
-      await manager.update(SupportTicketEntity, locked.id, {
-        accessTokenHash: hashSupportToken(token),
-        updatedAt: this.clock.now(),
-      });
-      // Equal timestamps fall back to the id, in both directions.
+      await manager.update(SupportTicketEntity, locked.id, { updatedAt: this.clock.now() });
+      // Equal timestamps fall back to the id.
       const latestReply = await manager.findOne(SupportMessageEntity, {
         where: { ticketId: locked.id, author: 'staff' },
         order: { createdAt: 'DESC', id: 'DESC' },
       });
-      const firstMessage = await manager.findOne(SupportMessageEntity, {
-        where: { ticketId: locked.id },
-        order: { createdAt: 'ASC', id: 'ASC' },
-      });
-      return { ticket: locked, latestReply, firstMessage };
+      return { ticket: locked, latestReply };
     });
     this.staffAction(staffUserId, 'support.email_resent', ticket.reference, {
       ticketId: ticket.id,
     });
-    await this.deliver(ticket.reference, token, () =>
-      latestReply
-        ? replyEmail({
-            to: ticket.replyEmail,
-            reference: ticket.reference,
-            reply: latestReply.body,
-            link: this.link(token),
-          })
-        : confirmationEmail({
-            to: ticket.replyEmail,
-            reference: ticket.reference,
-            message: firstMessage?.body ?? '',
-            link: this.link(token),
-          }),
+    // Like a reply, the new link takes over only once the e-mail went out (see deliver). Then the
+    // old link stops working, which also cuts off a link that went to the wrong inbox. A failed
+    // send keeps the old link working and records the error.
+    await this.deliver(
+      ticket,
+      token,
+      () =>
+        latestReply
+          ? replyEmail({
+              to: ticket.replyEmail,
+              reference: ticket.reference,
+              reply: latestReply.body,
+              link: this.link(token),
+            })
+          : confirmationEmail({
+              to: ticket.replyEmail,
+              reference: ticket.reference,
+              link: this.link(token),
+            }),
+      ticket.accessTokenHash,
     );
     return this.getTicket(id);
   }
@@ -503,15 +504,14 @@ export class SupportService implements ISupport {
     };
   }
 
-  /** Sends the confirmation of a new request. */
+  /** Sends the confirmation of a new request. It does not repeat the message (support.rules). */
   private sendConfirmation(
-    reference: string,
+    ticket: { id: string; reference: string },
     to: string,
-    message: string,
     token: string,
   ): Promise<void> {
-    return this.deliver(reference, token, () =>
-      confirmationEmail({ to, reference, message, link: this.link(token) }),
+    return this.deliver(ticket, token, () =>
+      confirmationEmail({ to, reference: ticket.reference, link: this.link(token) }),
     );
   }
 
@@ -519,15 +519,17 @@ export class SupportService implements ISupport {
    * Sends an e-mail. A failure is recorded on the ticket and never thrown.
    * token is the link in this e-mail. The result is written only while the ticket still holds the
    * expected link hash, so an older send that finishes late cannot overwrite a newer result.
-   * Without replaces, the token's hash is already stored. With replaces (replies), the ticket still
-   * holds that older hash and the new link takes over only when the e-mail went out.
+   * Without replaces (the confirmation), the token's hash is already stored. With replaces (replies
+   * and resends), the ticket still holds that older hash and the new link takes over only when the
+   * e-mail went out.
    */
   private async deliver(
-    reference: string,
+    ticket: { id: string; reference: string },
     token: string,
     build: () => EmailMessage,
     replaces?: string,
   ): Promise<void> {
+    const { id, reference } = ticket;
     const newHash = hashSupportToken(token);
     const currentHash = replaces ?? newHash;
     if (!this.production) {
@@ -543,26 +545,29 @@ export class SupportService implements ISupport {
       error = `E-mail could not be sent (${reason})`.slice(0, 255);
       this.logger.warn({ reference, reason }, 'Support e-mail not sent');
     }
+    // True when the student now holds a new link that only this write would make work.
+    const linkSent = error === null && replaces !== undefined;
     try {
-      await this.tickets.update(
-        { reference, accessTokenHash: currentHash },
-        error === null && replaces
-          ? { lastEmailError: null, accessTokenHash: newHash }
-          : { lastEmailError: error },
+      const result = await this.tickets.update(
+        { id, accessTokenHash: currentHash },
+        linkSent ? { lastEmailError: null, accessTokenHash: newHash } : { lastEmailError: error },
       );
+      // No row matched: another reply or resend changed the link between our read and this write.
+      // If our e-mail went out, its link was never stored, so tell staff to resend.
+      if (linkSent && result.affected === 0) await this.markLinkNotSaved(id, reference);
     } catch {
       this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
-      if (error === null && replaces) {
-        // The e-mail went out but its link could not be saved: say so, so staff can resend.
-        try {
-          await this.tickets.update(
-            { reference, accessTokenHash: currentHash },
-            { lastEmailError: LINK_NOT_SAVED },
-          );
-        } catch {
-          this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
-        }
-      }
+      // The e-mail went out but its link could not be saved: say so, so staff can resend.
+      if (linkSent) await this.markLinkNotSaved(id, reference);
+    }
+  }
+
+  /** Records on the current row (by id) that the newest e-mail's link does not work. Never throws. */
+  private async markLinkNotSaved(id: string, reference: string): Promise<void> {
+    try {
+      await this.tickets.update({ id }, { lastEmailError: LINK_NOT_SAVED });
+    } catch {
+      this.logger.warn({ reference }, 'Support e-mail result could not be recorded');
     }
   }
 }

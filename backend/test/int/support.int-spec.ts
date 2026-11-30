@@ -213,11 +213,13 @@ describe('Support tickets on a real database (integration)', () => {
     });
 
     it('TC-M1-112 the confirmation goes to the reply e-mail with a working link', async () => {
-      const res = await create({ replyEmail: 'real@gmail.com' });
+      const res = await create({ replyEmail: 'real@gmail.com', message: 'Visit cheap-pills.example' });
       expect(res.status).toBe(201);
       const last = email.sent[email.sent.length - 1];
       expect(last.to).toBe('real@gmail.com');
       expect(last.text).toContain(res.body.reference);
+      // The message is not repeated, so the form cannot mail arbitrary text to any address.
+      expect(`${last.text} ${last.html}`).not.toContain('cheap-pills');
       const token = /#t=([A-Za-z0-9_-]+)/.exec(last.text)![1];
 
       const thread = await api().get(`/api/v1/support/by-token/${token}`);
@@ -755,13 +757,19 @@ describe('Support tickets on a real database (integration)', () => {
       const token = lastLinkToken();
       expect((await api().get(`/api/v1/support/by-token/${token}`)).body.status).toBe('closed');
 
-      // Closing again keeps the first closing time.
-      const first = row.closed_at as Date;
-      await new Promise((r) => setTimeout(r, 20));
+      // Closing again keeps the first closing time (set an hour back, so a new one would differ).
+      await db.query(
+        `UPDATE support_tickets SET closed_at = now() - interval '1 hour' WHERE id = $1`,
+        [t.id],
+      );
+      const [{ closed_at: first }] = await db.query(
+        `SELECT closed_at FROM support_tickets WHERE id = $1`,
+        [t.id],
+      );
       const again = await post(`/${t.id}/close`);
       expect(again.status).toBe(200);
       const [row2] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
-      expect((row2.closed_at as Date).getTime()).toBe(first.getTime());
+      expect((row2.closed_at as Date).getTime()).toBe((first as Date).getTime());
 
       const reopened = await post(`/${t.id}/reopen`);
       expect(reopened.status).toBe(200);
@@ -945,7 +953,7 @@ describe('Support tickets on a real database (integration)', () => {
       expect(JSON.stringify(all)).not.toContain(secret);
     });
 
-    it('TC-M1-130 an e-mail that cannot be sent never fails a reply, and a resend clears the error', async () => {
+    it('TC-M1-130 an e-mail that cannot be sent never fails a reply or a resend; a resend clears the error', async () => {
       const t = await made('mailfail@gmail.com');
       email.failNext();
       const res = await post(`/${t.id}/replies`, { message: 'Hello again' });
@@ -961,9 +969,11 @@ describe('Support tickets on a real database (integration)', () => {
       expect(resent.body.lastEmailError).toBeNull();
       expect(email.sent[email.sent.length - 1].text).toContain('Hello again');
 
-      // A resend that fails still cut off the old link (that is its job) and records the error;
-      // the status and the conversation stay as they were. A later resend gives a working link.
+      // A resend that fails records the error and keeps the current link working (the student never
+      // got a new one); the status and the conversation stay as they were. A later resend that goes
+      // out cuts the old link off and gives a working one.
       const before = lastLinkToken();
+      const sentBefore = email.sent.length;
       const spy = jest.spyOn(email, 'send').mockRejectedValueOnce(new Error('boom: secret text'));
       try {
         const failed = await post(`/${t.id}/resend-email`);
@@ -974,9 +984,12 @@ describe('Support tickets on a real database (integration)', () => {
       } finally {
         spy.mockRestore();
       }
-      expect((await api().get(`/api/v1/support/by-token/${before}`)).status).toBe(404);
+      expect(email.sent).toHaveLength(sentBefore);
+      expect((await api().get(`/api/v1/support/by-token/${before}`)).status).toBe(200);
       const fixed = await post(`/${t.id}/resend-email`);
       expect(fixed.body.lastEmailError).toBeNull();
+      expect(lastLinkToken()).not.toBe(before);
+      expect((await api().get(`/api/v1/support/by-token/${before}`)).status).toBe(404);
       expect((await api().get(`/api/v1/support/by-token/${lastLinkToken()}`)).status).toBe(200);
     });
 
@@ -1034,8 +1047,12 @@ describe('Support tickets on a real database (integration)', () => {
     it('TC-M1-133 send and close on a closed request keeps the first closing time and logs one close', async () => {
       const t = await made('reclose@gmail.com');
       await post(`/${t.id}/close`);
+      // An hour back, so a new closing time would differ.
+      await db.query(
+        `UPDATE support_tickets SET closed_at = now() - interval '1 hour' WHERE id = $1`,
+        [t.id],
+      );
       const [first] = await db.query(`SELECT closed_at FROM support_tickets WHERE id = $1`, [t.id]);
-      await new Promise((r) => setTimeout(r, 30));
       const res = await post(`/${t.id}/replies`, { message: 'One more note', close: true });
       expect(res.status).toBe(200);
       expect(res.body.status).toBe('closed');
@@ -1065,6 +1082,52 @@ describe('Support tickets on a real database (integration)', () => {
       const thread = await api().get(`/api/v1/support/by-token/${lastLinkToken()}`);
       expect(thread.status).toBe(200);
       expect(thread.body.status).toBe('closed');
+    });
+
+    it('TC-M1-162 a link changed by another send while an e-mail goes out is reported, not lost', async () => {
+      // A reply: while its e-mail is being sent, another send rotates the link (simulated by
+      // writing a different hash). The reply's link was never stored, so staff are told to resend.
+      const t = await made('race-reply@gmail.com');
+      const realSend = email.send.bind(email);
+      const rotateWhileSending = async (message: Parameters<typeof email.send>[0]) => {
+        await db.query(`UPDATE support_tickets SET access_token_hash = $1 WHERE id = $2`, [
+          `concurrent-${t.id}`,
+          t.id,
+        ]);
+        return realSend(message);
+      };
+      const spy = jest.spyOn(email, 'send').mockImplementationOnce(rotateWhileSending);
+      try {
+        const res = await post(`/${t.id}/replies`, { message: 'Racing reply' });
+        expect(res.status).toBe(200);
+        expect(res.body.lastEmailError).toBe(
+          'E-mail sent but the link could not be saved; resend it',
+        );
+      } finally {
+        spy.mockRestore();
+      }
+      const [row] = await db.query(`SELECT access_token_hash FROM support_tickets WHERE id = $1`, [
+        t.id,
+      ]);
+      // The newer link (the other send's) is kept; this e-mail's link does not work.
+      expect(row.access_token_hash).toBe(`concurrent-${t.id}`);
+      expect((await api().get(`/api/v1/support/by-token/${lastLinkToken()}`)).status).toBe(404);
+
+      // A resend fixes it: its link is stored and the error cleared.
+      const resent = await post(`/${t.id}/resend-email`);
+      expect(resent.body.lastEmailError).toBeNull();
+      expect((await api().get(`/api/v1/support/by-token/${lastLinkToken()}`)).status).toBe(200);
+
+      // A resend in the same race is reported the same way.
+      const spy2 = jest.spyOn(email, 'send').mockImplementationOnce(rotateWhileSending);
+      try {
+        const res = await post(`/${t.id}/resend-email`);
+        expect(res.body.lastEmailError).toBe(
+          'E-mail sent but the link could not be saved; resend it',
+        );
+      } finally {
+        spy2.mockRestore();
+      }
     });
   });
 

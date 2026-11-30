@@ -1175,7 +1175,7 @@ paths:
       operationId: getSupportThread
       security: []
       parameters:
-        - { $ref: '#/components/parameters/ActivationToken' }
+        - { $ref: '#/components/parameters/SupportLinkToken' }
       responses:
         '200':
           description: The conversation
@@ -1194,7 +1194,7 @@ paths:
       operationId: addSupportMessage
       security: []
       parameters:
-        - { $ref: '#/components/parameters/ActivationToken' }
+        - { $ref: '#/components/parameters/SupportLinkToken' }
       requestBody:
         required: true
         content:
@@ -1333,9 +1333,11 @@ paths:
       tags: [staff]
       summary: Send the last e-mail of a support request again, with a new link (design 2026-11-29)
       description: |
-        Sends the latest staff reply, or the confirmation when there is none. The previous link stops
-        working. The status does not change. A failure to send is recorded in lastEmailError, not
-        returned as an error. Logged as support.email_resent. A request closed more than 30 days ago is
+        Sends the latest staff reply, or the confirmation when there is none, with a new link. Once the
+        e-mail went out the new link replaces the previous one, which stops working (this also cuts off
+        a link that went to the wrong inbox). If the e-mail cannot be sent, the previous link keeps
+        working and the failure is recorded in lastEmailError, not returned as an error. The status
+        does not change. Logged as support.email_resent. A request closed more than 30 days ago is
         refused with 409 CONFLICT, because a new link would not work: reopen it or send a reply instead.
       operationId: staffResendSupportEmail
       security: [{ staffToken: [] }]
@@ -1350,7 +1352,11 @@ paths:
         '400': { $ref: '#/components/responses/InvalidInput' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '409': { description: Closed more than 30 days ago; nothing was changed or sent }
+        '409':
+          description: Closed more than 30 days ago; nothing was changed or sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /venue/receipt-codes:
@@ -1580,6 +1586,14 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    SupportLinkToken:
+      name: token
+      in: path
+      required: true
+      description: >-
+        The secret from a support link (/support/#t=<token>) in the latest support e-mail: 128 random
+        bits, URL-safe base64. Only its SHA-256 is stored, and only the newest link of a request works.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{22}$', example: 4fJ0b2tlbl9leGFtcGxlXw }
     ActivationToken:
       name: token
       in: path

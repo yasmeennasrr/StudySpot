@@ -68,21 +68,18 @@ function htmlBlock(value: string): string {
 const PAGE_STYLE = 'font-family:Arial,Helvetica,sans-serif;color:#1d1b20;line-height:1.5';
 const QUOTE_STYLE = 'margin:8px 0;padding:8px 12px;border-left:3px solid #cac4d0;background:#f5f5f5';
 
-/** Sent when a request arrives. Says nothing about whether an account exists for the address. */
-export function confirmationEmail(a: {
-  to: string;
-  reference: string;
-  message: string;
-  link: string;
-}): EmailMessage {
-  const { to, reference, message, link } = a;
+/**
+ * Sent when a request arrives. Says nothing about whether an account exists for the address.
+ * It does not repeat the student's message: anyone can send a request to any reply address, so
+ * quoting the text would let the form send arbitrary text to any inbox. The message is on the
+ * private page behind the link.
+ */
+export function confirmationEmail(a: { to: string; reference: string; link: string }): EmailMessage {
+  const { to, reference, link } = a;
   const text = [
     'Hi,',
     '',
     `We got your request. Your reference is ${reference}.`,
-    '',
-    'You wrote:',
-    message,
     '',
     `Follow your request and read our reply here: ${link}`,
     '',
@@ -91,8 +88,6 @@ export function confirmationEmail(a: {
   const html = `<!doctype html><html><body style="${PAGE_STYLE}">
 <p>Hi,</p>
 <p>We got your request. Your reference is <strong>${escapeHtml(reference)}</strong>.</p>
-<p>You wrote:</p>
-<p style="${QUOTE_STYLE}">${htmlBlock(message)}</p>
 <p><a href="${escapeHtml(link)}">Follow your request and read our reply</a></p>
 <p style="color:#49454f;font-size:14px">We will answer by e-mail.</p>
 </body></html>`;

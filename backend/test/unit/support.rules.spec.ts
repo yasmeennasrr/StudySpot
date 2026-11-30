@@ -103,13 +103,28 @@ describe('support rules', () => {
   describe('e-mails', () => {
     const link = 'https://s.example/support/#t=T';
     it('confirmationEmail', () => {
-      const m = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: 'Help me', link });
+      const m = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', link });
       expect(m.to).toBe('a@b.c');
       expect(m.subject).toBe('We got your StudySpot request SUP-ABC234');
       expect(m.text).toContain(link);
-      expect(m.text).toContain('Help me');
       expect(m.text).toContain('SUP-ABC234');
+      expect(m.text).toContain('We will answer by e-mail.');
       expect(m.html).toContain(link);
+      expect(m.html).toContain('SUP-ABC234');
+    });
+    // The form takes any reply address, so the confirmation must carry no text the sender chose.
+    it('confirmationEmail does not repeat the message, in the text or the HTML part', () => {
+      const m = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', link });
+      expect(`${m.text} ${m.html}`).not.toMatch(/you wrote/i);
+      expect(m.text.split('\n')).toEqual([
+        'Hi,',
+        '',
+        'We got your request. Your reference is SUP-ABC234.',
+        '',
+        `Follow your request and read our reply here: ${link}`,
+        '',
+        'We will answer by e-mail.',
+      ]);
     });
     it('replyEmail', () => {
       const m = replyEmail({ to: 'a@b.c', reference: 'SUP-ABC234', reply: 'Try again', link });
@@ -118,32 +133,30 @@ describe('support rules', () => {
       expect(m.text).toContain(link);
       expect(m.html).toContain('Try again');
     });
-    it('escapes HTML in the user message and the reply', () => {
+    it('escapes HTML in the reply and the reference', () => {
       const bad = '<script>alert(1)</script>';
-      const c = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: bad, link });
+      const c = confirmationEmail({ to: 'a@b.c', reference: bad, link });
       expect(c.html).toContain('&lt;script&gt;');
       expect(c.html).not.toContain('<script>');
       const r = replyEmail({ to: 'a@b.c', reference: 'SUP-ABC234', reply: bad, link });
       expect(r.html).toContain('&lt;script&gt;');
       expect(r.html).not.toContain('<script>');
     });
-    it('escapes ampersands, quotes and line breaks in the message and the reply', () => {
+    it('escapes ampersands, quotes and line breaks in the reply', () => {
       const tricky = `a & "b" 'c'${String.fromCharCode(13, 10)}d`;
       const expected = 'a &amp; &quot;b&quot; &#39;c&#39;<br>d';
-      const c = confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: tricky, link });
-      expect(c.html).toContain(expected);
       const r = replyEmail({ to: 'a@b.c', reference: 'SUP-ABC234', reply: tricky, link });
       expect(r.html).toContain(expected);
     });
     it('escapes quotes in the link attribute', () => {
-      const m = confirmationEmail({ to: 'a@b.c', reference: 'R', message: 'm', link: 'https://x/"onclick="y' });
+      const m = confirmationEmail({ to: 'a@b.c', reference: 'R', link: 'https://x/"onclick="y' });
       expect(m.html).toContain('href="https://x/&quot;onclick=&quot;y"');
       expect(m.html).not.toContain('"onclick="');
     });
     // Guards the template wording only; it cannot know whether an account exists.
     it('does not say whether an account exists', () => {
       for (const m of [
-        confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', message: 'm', link }),
+        confirmationEmail({ to: 'a@b.c', reference: 'SUP-ABC234', link }),
         replyEmail({ to: 'a@b.c', reference: 'SUP-ABC234', reply: 'r', link }),
       ]) {
         expect(`${m.text} ${m.html}`).not.toMatch(/account/i);
