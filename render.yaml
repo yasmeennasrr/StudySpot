@@ -34,6 +34,10 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: BREVO_API_KEY
+        sync: false # e-mail through Brevo; wins over SendGrid when both are set
+      - key: BREVO_FROM_EMAIL
+        sync: false # a sender address verified in Brevo
       - key: SENDGRID_API_KEY
         sync: false # PB-26: coupon e-mails; without it e-mails are only logged
       - key: SENDGRID_FROM_EMAIL
