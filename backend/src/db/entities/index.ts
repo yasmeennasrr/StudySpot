@@ -15,6 +15,7 @@ import {
   VenueApiKeyEntity,
 } from './contribution.entities';
 import { CouponEntity, CouponOfferEntity, PointsLedgerEntity } from './reward.entities';
+import { SupportMessageEntity, SupportTicketEntity } from './support.entities';
 import { AuditLogEntity, ConfigHistoryEntity, ConfigValueEntity } from './platform.entities';
 
 export * from './user.entities';
@@ -22,6 +23,7 @@ export * from './venue.entities';
 export * from './contribution.entities';
 export * from './reward.entities';
 export * from './platform.entities';
+export * from './support.entities';
 
 /** Every entity, registered once in the DataSource. Add new entities here. */
 export const ALL_ENTITIES = [
@@ -45,4 +47,6 @@ export const ALL_ENTITIES = [
   AuditLogEntity,
   ConfigValueEntity,
   ConfigHistoryEntity,
+  SupportTicketEntity,
+  SupportMessageEntity,
 ];

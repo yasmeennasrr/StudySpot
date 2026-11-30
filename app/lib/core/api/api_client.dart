@@ -6,6 +6,7 @@ import '../models/preferences.dart';
 import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
+import '../models/support.dart';
 import '../models/review.dart';
 import '../models/survey.dart';
 import '../models/venue.dart';
@@ -21,6 +22,11 @@ abstract class ApiClient {
   /// Called when the session is over: a 401 that a token refresh could not
   /// fix, e.g. after 14 days without use (SEC-009).
   void Function()? onUnauthorized;
+
+  /// Called when a protected call fails because the account was suspended
+  /// (403, ApiError.reason ACCOUNT_SUSPENDED). The app signs the user out and
+  /// points them to support.
+  void Function()? onAccountSuspended;
 
   /// GET /health. Waits long enough for the free server to wake up.
   Future<bool> wakeUp();
@@ -169,4 +175,15 @@ abstract class ApiClient {
   /// POST /me/coupons/{id}/activate: starts the 5-minute countdown once.
   /// After the 5 minutes: ApiError with reason COUPON_EXPIRED (409).
   Future<Coupon> activateCoupon(String couponId);
+
+  // Support (SUP)
+  /// POST /support/tickets: open to guests; a signed-in access token, when
+  /// there is one, marks the request as sent while signed in. Returns the
+  /// reference. Failures: INVALID_INPUT (fieldErrors), RATE_LIMITED (429).
+  Future<String> createSupportTicket({
+    required SupportTopic topic,
+    required String accountEmail,
+    required String replyEmail,
+    required String message,
+  });
 }

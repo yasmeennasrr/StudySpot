@@ -14,6 +14,9 @@ export function buildDataSourceOptions(
     throw new Error('DATABASE_URL is not set. Copy backend/.env.example to backend/.env.');
   }
   const ssl = String(env.DATABASE_SSL ?? 'false') === 'true';
+  // A failed query is logged with its PARAMETERS (e-mails, message text, token hashes), so query
+  // errors are logged only outside production. Production still logs warnings and migrations.
+  const production = env.NODE_ENV === 'production';
   return {
     type: 'postgres',
     url,
@@ -22,6 +25,6 @@ export function buildDataSourceOptions(
     migrations: [__dirname + '/migrations/*.{ts,js}'],
     migrationsTableName: 'schema_migrations',
     synchronize: false,
-    logging: ['error', 'warn', 'migration'],
+    logging: production ? ['warn', 'migration'] : ['error', 'warn', 'migration'],
   };
 }

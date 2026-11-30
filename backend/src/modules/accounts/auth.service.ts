@@ -122,7 +122,7 @@ export class AuthService implements IAuth {
     }
     if (user.suspended) {
       this.signInFailed(email, 'suspended', context.ip);
-      throw AppError.notAllowed(SUSPENDED);
+      throw AppError.notAllowed(SUSPENDED, { reason: 'ACCOUNT_SUSPENDED' });
     }
     return this.startSession(user);
   }
@@ -179,7 +179,7 @@ export class AuthService implements IAuth {
     }
     const user = await this.users.findOne({ where: { id: payload.sub } });
     if (!user) throw AppError.unauthenticated(SESSION_ENDED);
-    if (user.suspended) throw AppError.notAllowed(SUSPENDED);
+    if (user.suspended) throw AppError.notAllowed(SUSPENDED, { reason: 'ACCOUNT_SUSPENDED' });
     return toAuthUser(user);
   }
 

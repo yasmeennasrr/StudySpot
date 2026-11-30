@@ -7,7 +7,11 @@ import 'validators.dart';
 
 /// PB-04 / UC-02: sign in (FR-002); wrong credentials show an error (FR-003).
 class SignInViewModel extends ViewModel {
-  SignInViewModel(this._repository, {this.expiredMessage});
+  SignInViewModel(
+    this._repository, {
+    this.expiredMessage,
+    bool suspendedNotice = false,
+  }) : suspended = suspendedNotice;
 
   final AuthRepository _repository;
 
@@ -19,6 +23,11 @@ class SignInViewModel extends ViewModel {
   final Map<String, String> errors = {};
   String? generalError;
   bool busy = false;
+
+  /// True when the account is suspended: after a sign-in refused for that
+  /// reason, or when the session just ended because of it. The screen then
+  /// offers Contact support.
+  bool suspended;
 
   void setEmail(String v) {
     email = v;
@@ -32,6 +41,7 @@ class SignInViewModel extends ViewModel {
 
   Future<bool> submit() async {
     generalError = null;
+    suspended = false;
     errors.clear();
     final e1 = AuthValidators.required(email, 'e-mail');
     final e2 = AuthValidators.required(password, 'password');
@@ -97,6 +107,7 @@ class SignInViewModel extends ViewModel {
       await action();
       return true;
     } on ApiError catch (e) {
+      suspended = e.reason == 'ACCOUNT_SUSPENDED';
       generalError = e.isUnauthenticated
           ? 'E-mail or password is wrong. Please try again.'
           : e.message;

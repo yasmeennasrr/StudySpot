@@ -32,6 +32,11 @@ export function configureApp(app: INestApplication): void {
     prefix: '/coupon',
     index: 'index.html',
   });
+  // Private support page: the support e-mail link opens /support/#t=<token>.
+  (app as NestExpressApplication).useStaticAssets(join(__dirname, '..', 'support'), {
+    prefix: '/support',
+    index: 'index.html',
+  });
   // Venue code generator (PB-21, UC-16): staff press "New code" and print the QR.
   (app as NestExpressApplication).useStaticAssets(join(__dirname, '..', 'venue'), {
     prefix: '/venue',

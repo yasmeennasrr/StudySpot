@@ -26,4 +26,33 @@ void main() {
     w.flags.termsAccepted = false;
     expect(appRedirect(w.services, location: '/home'), '/terms');
   });
+
+  test('TC-M1-151 the Contact support screen opens for a signed-out visitor', () {
+    final w = TestWorld();
+
+    expect(appRedirect(w.services, location: '/support'), isNull);
+    expect(isProtected('/support'), isFalse);
+  });
+
+  test('TC-M1-167 after a suspension every screen but Contact support goes to sign-in, once', () async {
+    final w = TestWorld();
+    final session = w.services.session;
+    await session.signIn(await w.api.login(email: 'dev@studyspot.test', password: 'devpass123'));
+    session.handleSuspended();
+
+    for (final location in ['/home', '/rewards', '/venues/x', '/account', '/register']) {
+      expect(appRedirect(w.services, location: location), '/signin', reason: location);
+    }
+    expect(appRedirect(w.services, location: '/signin'), isNull);
+    expect(appRedirect(w.services, location: '/support'), isNull);
+
+    // Onboarding still comes first.
+    w.flags.termsAccepted = false;
+    expect(appRedirect(w.services, location: '/home'), '/terms');
+    w.flags.termsAccepted = true;
+
+    // Once the sign-in screen has taken the notice, public screens are open again.
+    session.expiredBecauseSuspended = false;
+    expect(appRedirect(w.services, location: '/home'), isNull);
+  });
 }

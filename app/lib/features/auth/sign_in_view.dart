@@ -19,9 +19,11 @@ class SignInView extends StatelessWidget {
       create: (context) {
         final s = AppScope.of(context);
         final expired = s.session.expiredMessage;
+        final suspended = s.session.expiredBecauseSuspended;
         s.session.expiredMessage = null;
+        s.session.expiredBecauseSuspended = false;
         return SignInViewModel(AuthRepository(s.api, s.session),
-            expiredMessage: expired);
+            expiredMessage: expired, suspendedNotice: suspended);
       },
       builder: (context, vm) {
         Future<void> done(bool ok) async {
@@ -62,6 +64,17 @@ class SignInView extends StatelessWidget {
           if (context.mounted) {
             context.go(from == '/account' ? '/home' : from ?? '/home');
           }
+        }
+
+        // The e-mail typed, or the one of the account that was just suspended.
+        String supportLink(String topic) {
+          final typed = vm.email.trim();
+          final email = typed.isNotEmpty
+              ? typed
+              : AppScope.of(context).session.lastEmail ?? '';
+          return email.isEmpty
+              ? '/support?topic=$topic'
+              : '/support?topic=$topic&email=${Uri.encodeComponent(email)}';
         }
 
         return Scaffold(
@@ -111,6 +124,15 @@ class SignInView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
+                if (vm.suspended) ...[
+                  OutlinedButton(
+                    key: const Key('signin_contact_support'),
+                    onPressed: () =>
+                        context.push(supportLink('account_suspended')),
+                    child: const Text('Contact support'),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 FilledButton(
                   key: const Key('signin_submit'),
                   onPressed: vm.busy ? null : () async => done(await vm.submit()),
@@ -127,6 +149,11 @@ class SignInView extends StatelessWidget {
                       ? '/register'
                       : '/register?from=${Uri.encodeComponent(from!)}'),
                   child: const Text('New here? Create an account'),
+                ),
+                TextButton(
+                  key: const Key('signin_need_help'),
+                  onPressed: () => context.push(supportLink('sign_in')),
+                  child: const Text('Need help? Contact support'),
                 ),
               ],
             ),

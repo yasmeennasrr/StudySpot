@@ -27,6 +27,8 @@ export const envValidationSchema = Joi.object({
   STAFF_SESSION_TTL_SECONDS: Joi.number().integer().min(60).max(3600).default(900),
   // Staff sign-in attempts per client per minute.
   STAFF_SIGNIN_LIMIT: Joi.number().integer().min(1).default(5),
+  // New support requests per client per 10 minutes (design 2026-11-29).
+  SUPPORT_CREATE_LIMIT: Joi.number().integer().min(1).default(5),
 
   // API layer.
   CORS_ORIGINS: Joi.string().default('*'),

@@ -17,9 +17,11 @@ import '../../features/rewards/coupon_view.dart';
 import '../../features/rewards/rewards_view.dart';
 import '../../features/search/search_view.dart';
 import '../../features/studymatch/studymatch_view.dart';
+import '../../features/support/contact_support_view.dart';
 import '../../features/venue_details/details_view.dart';
 import '../layout/breakpoints.dart';
 import '../models/receipt.dart';
+import '../models/support.dart';
 import '../services.dart';
 import '../widgets/readable_width.dart';
 import 'app_shell.dart';
@@ -58,7 +60,8 @@ bool isProtected(String location) =>
 ///
 ///   Task screens open on top, full screen, with a back arrow:
 ///     /venues/:id, /rewards/coupons/:id, /signin, /register, /account/edit,
-///     /preferences, /location, /presence, /presence/respond, /receipt/:token
+///     /preferences, /location, /presence, /presence/respond, /receipt/:token,
+///     /support (open to a visitor too, e.g. one whose account is suspended)
 ///
 ///   Receipt QR (PB-22): the phone camera opens {backend}/receipt/{token}; the
 ///   OS hands it to the app (app link or studyspot://open/receipt/{token}) as
@@ -208,6 +211,16 @@ GoRouter buildRouter(
         ),
       ),
       GoRoute(
+        path: '/support',
+        builder: (context, state) => readable(
+          ContactSupportView(
+            topic: SupportTopic.fromWire(state.uri.queryParameters['topic']),
+            email: state.uri.queryParameters['email'],
+          ),
+          formMaxWidth,
+        ),
+      ),
+      GoRoute(
         path: '/account/edit',
         builder: (context, state) =>
             readable(const EditAccountView(), formMaxWidth),
@@ -271,6 +284,15 @@ String? appRedirect(
       location != '/terms' &&
       location != '/location') {
     return _onboardingRoute('/presence', onboardingTarget);
+  }
+  // The account was suspended during the session (Session.handleSuspended):
+  // go to sign-in from wherever the student was, also from a public screen, so
+  // they see why and can contact support. Contact support itself stays open.
+  // The sign-in screen takes the flag, so this happens once.
+  if (services.session.expiredBecauseSuspended &&
+      location != '/signin' &&
+      location != '/support') {
+    return '/signin';
   }
   final signedIn = services.session.isSignedIn;
   if (!signedIn && isProtected(location)) {

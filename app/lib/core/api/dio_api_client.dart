@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ import '../models/preferences.dart';
 import '../models/receipt.dart';
 import '../models/rewards.dart';
 import '../models/studymatch.dart';
+import '../models/support.dart';
 import '../models/review.dart';
 import '../models/survey.dart';
 import '../models/venue.dart';
@@ -58,6 +60,9 @@ class DioApiClient extends ApiClient {
       return await request();
     } on DioException catch (e) {
       final error = _toApiError(e);
+      if (error.reason == 'ACCOUNT_SUSPENDED' && !isAuthCall) {
+        onAccountSuspended?.call();
+      }
       if (!error.isUnauthenticated || isAuthCall) throw error;
       if (await _refreshTokens()) {
         try {
@@ -94,6 +99,20 @@ class DioApiClient extends ApiClient {
     } on ApiError {
       return false;
     }
+  }
+
+  /// Before a call whose answer does not say when a token expired (the
+  /// support request ignores a stale token instead of answering 401): renew
+  /// the access token unless it is good for at least another minute. Never
+  /// ends the session. A refused or failed renewal leaves the stored tokens as
+  /// they are, and the next protected call deals with it as usual.
+  Future<void> _renewIfExpiring() async {
+    final access = await tokens.readAccessToken();
+    if (access == null) return; // signed out: nothing to renew
+    final expiry = jwtExpiry(access);
+    final soon = DateTime.now().add(const Duration(minutes: 1));
+    if (expiry != null && expiry.isAfter(soon)) return;
+    await _refreshTokens();
   }
 
   ApiError _toApiError(DioException e) {
@@ -494,5 +513,49 @@ class DioApiClient extends ApiClient {
       () => _dio.post<dynamic>('/me/coupons/$couponId/activate'),
     );
     return Coupon.fromJson(_json(r));
+  }
+
+  @override
+  Future<String> createSupportTicket({
+    required SupportTopic topic,
+    required String accountEmail,
+    required String replyEmail,
+    required String message,
+  }) async {
+    // The backend never answers 401 here (a stale token is just ignored and
+    // the request counts as sent signed out), so renew an expiring token first
+    // to keep "sent while signed in" right. isAuthCall: nothing here ends the
+    // session.
+    await _renewIfExpiring();
+    final r = await _send(
+      () => _dio.post<dynamic>(
+        '/support/tickets',
+        data: {
+          'topic': topic.wire,
+          'accountEmail': accountEmail,
+          'replyEmail': replyEmail,
+          'message': message,
+        },
+      ),
+      isAuthCall: true,
+    );
+    return _json(r)['reference'] as String;
+  }
+}
+
+/// When the JWT [token] expires (its `exp` claim), or null when it cannot be
+/// read. Only a hint for renewing early: the backend still checks the token.
+DateTime? jwtExpiry(String token) {
+  final parts = token.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+    );
+    final exp = payload is Map ? payload['exp'] : null;
+    if (exp is! num) return null;
+    return DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+  } on FormatException {
+    return null;
   }
 }
