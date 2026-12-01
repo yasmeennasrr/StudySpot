@@ -1,6 +1,6 @@
 # Support tickets — design
 
-Date: 2026-11-29 · Status: draft for approval
+Date: 2026-11-29 · Status: implemented on main (PR #52); see current SDS Section 14
 
 ## 1. Why
 
@@ -208,7 +208,7 @@ Use whatever base-URL setting the coupon e-mail already uses.
 - **Reply:** "StudySpot support replied to SUP-XXXXXX", with the reply text and the link.
   Students don't get e-mails about their own replies.
 - The e-mails never say whether an account exists.
-- **Without SendGrid:** production uses SendGrid (the user confirmed it is configured).
+- **Provider selection:** production selects Brevo when `BREVO_API_KEY` and `BREVO_FROM_EMAIL` are both set; otherwise it selects SendGrid when both SendGrid variables are set. With neither complete pair, `FakeEmailAdapter` records mail for development/tests and sends nothing externally. Provider failure is saved on the ticket; an admin may resend. See SDS v0.4 Section 14.5.
   `FakeEmailAdapter` currently logs only the subject (`email-adapter.module.ts:72-73`).
   For local work, when `NODE_ENV !== 'production'` the support module logs the support
   link at debug level so a developer can open it. In production the token never reaches
@@ -288,4 +288,4 @@ support"), with a reply box under it (max 2000). If the link is bad or unknown i
 7. Tickets sent from the Account page (signed in) are marked "Sent while signed in", so admins can trust those more.
 8. A user suspended mid-session is signed out at their next request and sent to sign-in, where the Contact support button appears.
 9. The request logger will hide tokens in support, coupon and receipt URLs. Coupon and receipt tokens are logged in full today.
-10. In local development (no SendGrid), the support link is printed to the server log so you can test the flow. Production never logs it.
+10. In local development (with no configured external e-mail provider), the support link is printed to the server log so you can test the flow. Production never logs it.
