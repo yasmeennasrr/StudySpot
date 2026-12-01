@@ -5,7 +5,7 @@ Owner: M1. The API runs on Render's free tier; the database is Supabase PostgreS
 ## What is already done
 
 - **Supabase project `studyspot`** (region eu-central-1, Frankfurt, free tier).
-  - The schema from `InitialSchema1792946643956` is applied: 19 tables, with PostGIS, pg_trgm and uuid-ossp in the `extensions` schema.
+  - All current database migrations are applied: 22 tables, with PostGIS, pg_trgm and uuid-ossp in the `extensions` schema.
   - It is recorded in `schema_migrations`, so `migration:run` on Render sees nothing to do and only applies newer migrations.
   - Row Level Security is on for every table, with no policies. Supabase's public Data API (anon key) can read nothing; the backend connects as the database owner and is not affected.
   - Loaded data: the 3 sample venues and the development account `dev@studyspot.test` / `devpass123`.
@@ -42,7 +42,8 @@ Owner: M1. The API runs on Render's free tier; the database is Supabase PostgreS
    | `DATABASE_URL` | The Session pooler URI from step 1 |
    | `PUBLIC_BASE_URL` | `https://studyspot-api.onrender.com`. Use the URL Render shows; fix it after the first deploy if it differs |
    | `GOOGLE_GEOCODING_API_KEY` | Leave empty for now. The offline geocoder knows the main Cairo areas |
-   | `GEMINI_API_KEY`, `SENDGRID_API_KEY` | Leave empty (Sprint 2 and 3) |
+   | `GEMINI_API_KEY` | Optional; required only for live StudyMatch/audio AI |
+   | `BREVO_API_KEY`, `BREVO_FROM_EMAIL` | Optional for demo; required for real support/coupon e-mail. Brevo is selected before SendGrid. |
 
    Render sets `DATABASE_SSL=true`, `DATABASE_RUN_MIGRATIONS=true`, and generates `JWT_ACCESS_SECRET`.
 4. Click **Apply**. The first build takes about 3 minutes.

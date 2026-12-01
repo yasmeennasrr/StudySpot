@@ -1,6 +1,6 @@
 @startuml er-diagram
-' SDS v0.3: database schema (entity-relationship), from backend/src/db/entities.
-' 19 tables, migration 1792946643956-InitialSchema. PK = primary key, FK = foreign key.
+' SDS v0.4: current entity-relationship schema, from backend/src/db/entities.
+' 22 registered entities. PK = primary key, FK = foreign key.
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 15
@@ -15,7 +15,7 @@ hide circle
 hide methods
 skinparam ArrowColor #666666
 
-title StudySpot database schema (SDS v0.3): 19 tables on PostgreSQL + PostGIS
+title StudySpot database schema (SDS v0.4): 22 entities on PostgreSQL + PostGIS
 
 package "Accounts (M2)" {
   entity users {
@@ -119,6 +119,15 @@ package "Conditions and contribution (Sprint 2)" {
     * source : location | receipt_scan
     * recorded_at (purged after 2 h)
   }
+  entity presence_visits {
+    * id : uuid <<PK>>
+    --
+    * user_id <<FK>>
+    * venue_id <<FK>>
+    * active : bool
+    * started_at, last_seen_at
+    prompted_at, confirmed_at, responded_at
+  }
   entity receipt_codes {
     * token : varchar(32) <<PK>>
     --
@@ -174,6 +183,30 @@ package "Rewards (Sprints 2-3)" {
   }
 }
 
+package "Support" {
+  entity support_tickets {
+    * id : uuid <<PK>>
+    * reference : SUP- + 6 safe chars <<unique>>
+    * topic : account_suspended | sign_in | other
+    * account_email, reply_email
+    user_id <<FK, SET NULL>>
+    * status : open | answered | closed
+    * access_token_hash <<unique>>
+    * sent_signed_in : bool
+    closed_at, last_email_error
+    * created_at, updated_at, last_message_at
+  }
+  entity support_messages {
+    * id : uuid <<PK>>
+    --
+    * ticket_id <<FK, CASCADE>>
+    * author : requester | staff
+    staff_user_id <<FK, SET NULL>>
+    * body : text
+    * created_at
+  }
+}
+
 package "Platform (M1)" {
   entity audit_log {
     * id <<PK>>
@@ -206,6 +239,9 @@ users ||--o| user_preferences
 users ||--o{ favorites
 users |o--o{ surveys
 users ||--o{ presence_records
+users ||--o{ presence_visits
+users |o--o{ support_tickets
+users |o--o{ support_messages
 users ||--o{ coupons
 users ||--o{ points_ledger
 users ||--o{ review_reports
@@ -214,6 +250,7 @@ venues ||--o{ favorites
 venues ||--o{ surveys
 venues ||--o{ dynamic_records
 venues ||--o{ presence_records
+venues ||--o{ presence_visits
 venues ||--o{ receipt_codes
 venues ||--o{ venue_api_keys
 venues ||--o{ coupon_offers
@@ -222,6 +259,7 @@ surveys |o--o{ dynamic_records
 surveys |o--o| points_ledger
 coupon_offers ||--o{ coupons
 coupons |o--o{ points_ledger
+support_tickets ||--o{ support_messages
 config_values ||..o{ config_history
 ' layout only: stack the packages top to bottom so the diagram fits a portrait page
 sessions -[hidden]down- venues

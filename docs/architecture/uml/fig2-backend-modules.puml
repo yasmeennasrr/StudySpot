@@ -63,6 +63,10 @@ package "Business modules" {
   () "IPresence" as IPresence
   Presence -up- IPresence
 
+  component "Support Tickets\n(public + admin)" as Support
+  () "ISupport" as ISupport
+  Support -up- ISupport
+
   component "Audio Analysis" as Audio
   component "Notifications" as Notifications
 }
@@ -78,7 +82,7 @@ package "Platform" {
 
 package "Adapters (only these call outside services)" {
   component "Maps" as Maps
-  component "E-mail" as Email
+  component "E-mail\n(Brevo > SendGrid > fake)" as Email
   component "Push" as Push
   component "LLM (Gemini)\n+ circuit breaker" as LLM
   component "Audio AI (Gemini)\n+ circuit breaker" as AudioAI
@@ -112,6 +116,8 @@ Surveys ..> IRewards
 Rewards ..> IPresence
 Rewards ..> IConfig
 Rewards ..> Email : IEmail
+Support ..> Email : IEmail
+API ..> ISupport
 Presence ..> IConfig
 Audio ..> AudioAI : IAudioAI
 Notifications ..> Push : IPush
@@ -122,6 +128,8 @@ Audio -[#1F6FEB,dashed]-> Conditions : <<event>>\nNoiseRecorded
 Accounts -[#1F6FEB,dashed]-> Audit : <<event>>\nSignInFailed
 Admin -[#1F6FEB,dashed]-> Audit : <<event>>\nStaffAction
 Presence -[#1F6FEB,dashed]-> Notifications : <<event>>\nPresenceDwell
+
+Support -[#1F6FEB,dashed]-> Audit : <<event>>\nStaffAction
 
 legend right
   |= Notation |= Meaning |
