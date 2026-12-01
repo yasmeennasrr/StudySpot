@@ -85,6 +85,7 @@ const SYSTEM_CLOCK: IClock = { now: () => new Date() };
           provider === 'gemini'
             ? new GeminiAudioAdapter(String(config.get('GEMINI_API_KEY')), {
                 model: String(config.get('GEMINI_AUDIO_MODEL', '') ?? ''),
+                thinkingLevel: String(config.get('GEMINI_AUDIO_THINKING', 'minimal') ?? ''),
               })
             : provider === 'loudness'
               ? new LoudnessAudioAdapter()

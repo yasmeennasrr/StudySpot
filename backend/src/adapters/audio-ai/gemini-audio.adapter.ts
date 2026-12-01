@@ -5,6 +5,11 @@ import type { IAudioAI, Level } from '../../contracts';
 export interface GeminiAudioOptions {
   /** Model name; models change, so it is a setting (GEMINI_AUDIO_MODEL). */
   model?: string;
+  /**
+   * Gemini 3 thinking level (GEMINI_AUDIO_THINKING, default 'minimal'). Without it the model
+   * thinks before answering one word and misses the 8-second limit; '' uses the model's default.
+   */
+  thinkingLevel?: string;
   /** Injected in tests; defaults to Node's global fetch. */
   fetchFn?: typeof fetch;
 }
@@ -41,13 +46,16 @@ export const NOISE_PROMPT = [
 export class GeminiAudioAdapter implements IAudioAI {
   private readonly logger = new Logger('AudioAiAdapter');
   private readonly model: string;
+  private readonly thinkingLevel: string;
   private readonly fetchFn: typeof fetch;
 
   constructor(
     private readonly apiKey: string,
     options: GeminiAudioOptions = {},
   ) {
-    this.model = options.model || 'gemini-3.8-flash';
+    // The light model StudyMatch uses too: it answers one word in about a second.
+    this.model = options.model || 'gemini-3.5-flash-lite';
+    this.thinkingLevel = options.thinkingLevel ?? 'minimal';
     this.fetchFn = options.fetchFn ?? ((...args) => fetch(...args));
   }
 
@@ -78,6 +86,9 @@ export class GeminiAudioAdapter implements IAudioAI {
             maxOutputTokens: 10,
             responseMimeType: 'text/x.enum',
             responseSchema: { type: 'STRING', enum: Object.keys(WORDS) },
+            ...(this.thinkingLevel
+              ? { thinkingConfig: { thinkingLevel: this.thinkingLevel } }
+              : {}),
           },
         }),
       });
