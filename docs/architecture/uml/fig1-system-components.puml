@@ -51,7 +51,7 @@ database "PostgreSQL + PostGIS\n(Supabase)" as DB
 cloud "External services" as Ext {
   component "Google Gemini\n(LLM, audio)" as Gemini
   component "Google Maps\n(SDK, Geocoding)" as GMaps
-  component "Brevo (primary)\nSendGrid (fallback)" as EmailProvider
+  component "Brevo only" as EmailProvider
   component "Firebase Cloud\nMessaging" as FCM
 }
 

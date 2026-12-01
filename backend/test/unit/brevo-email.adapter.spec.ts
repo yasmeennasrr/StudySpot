@@ -5,7 +5,6 @@ import {
   BrevoEmailAdapter,
   EmailAdapterModule,
   FakeEmailAdapter,
-  SendGridEmailAdapter,
 } from '../../src/adapters/email/email-adapter.module';
 import { EMAIL, type EmailMessage } from '../../src/contracts';
 
@@ -73,7 +72,7 @@ describe('Brevo e-mail adapter', () => {
     }
   });
 
-  it('TC-M1-169 picks Brevo when both Brevo values are set, else SendGrid when both of its values are set, else the fake (EIR-013)', async () => {
+  it('TC-M1-169 uses Brevo only when both settings are complete; otherwise it uses the non-sending fake (EIR-013)', async () => {
     const build = async (values: Record<string, string>) => {
       const moduleRef = await Test.createTestingModule({
         imports: [
@@ -84,13 +83,9 @@ describe('Brevo e-mail adapter', () => {
       return moduleRef.get(EMAIL);
     };
     const brevo = { BREVO_API_KEY: 'xkeysib-key', BREVO_FROM_EMAIL: 'a@b.test' };
-    const sendgrid = { SENDGRID_API_KEY: 'SG.key', SENDGRID_FROM_EMAIL: 'a@b.test' };
     expect(await build(brevo)).toBeInstanceOf(BrevoEmailAdapter);
-    expect(await build({ ...brevo, ...sendgrid })).toBeInstanceOf(BrevoEmailAdapter);
-    expect(await build({ BREVO_API_KEY: 'xkeysib-key', ...sendgrid })).toBeInstanceOf(
-      SendGridEmailAdapter,
-    );
     expect(await build({ BREVO_API_KEY: 'xkeysib-key' })).toBeInstanceOf(FakeEmailAdapter);
+    expect(await build({ BREVO_FROM_EMAIL: 'a@b.test' })).toBeInstanceOf(FakeEmailAdapter);
     expect(await build({ BREVO_FROM_EMAIL: '  a@b.test ', BREVO_API_KEY: '  ' })).toBeInstanceOf(
       FakeEmailAdapter,
     );

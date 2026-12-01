@@ -23,7 +23,6 @@ process.env.NODE_ENV = 'test';
 process.env.SCHEDULER_ENABLED = 'false';
 process.env.THROTTLE_LIMIT = '10000';
 process.env.STAFF_SIGNIN_LIMIT = '100';
-process.env.SENDGRID_API_KEY = '';
 process.env.PUBLIC_BASE_URL = 'https://studyspot.example/';
 process.env.APP_WEB_URL = 'https://app.studyspot.example';
 delete process.env.RECEIPT_CODES_PER_MINUTE;

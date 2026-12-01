@@ -23,7 +23,7 @@ export interface EmailMessage {
   text: string;
   html?: string;
 }
-/** SendGrid in Sprint 3. No retry of its own; the Scheduler retries (SDS 6.6.9). */
+/** Brevo transactional e-mail when configured. No retry of its own; callers own retries. */
 export interface IEmail {
   send(message: EmailMessage): Promise<void>;
 }
