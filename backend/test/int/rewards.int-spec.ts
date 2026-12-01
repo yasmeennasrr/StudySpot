@@ -31,8 +31,6 @@ import { TEST_DATABASE_URL } from './test-database';
 process.env.NODE_ENV = 'test';
 process.env.SCHEDULER_ENABLED = 'false';
 process.env.THROTTLE_LIMIT = '10000';
-process.env.SENDGRID_API_KEY = '';
-process.env.SENDGRID_FROM_EMAIL = '';
 process.env.PUBLIC_BASE_URL = 'https://studyspot.example';
 // Only ever the test database: backend/.env (your dev database) is ignored on purpose.
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? TEST_DATABASE_URL;

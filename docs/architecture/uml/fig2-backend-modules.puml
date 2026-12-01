@@ -82,7 +82,7 @@ package "Platform" {
 
 package "Adapters (only these call outside services)" {
   component "Maps" as Maps
-  component "E-mail\n(Brevo > SendGrid > fake)" as Email
+  component "E-mail\n(Brevo > fake)" as Email
   component "Push" as Push
   component "LLM (Gemini)\n+ circuit breaker" as LLM
   component "Audio AI (Gemini)\n+ circuit breaker" as AudioAI

@@ -1,12 +1,12 @@
-# StudySpot architecture (current with SDS v0.4)
+# StudySpot architecture (current with SDS v0.5)
 
-The current backend is a NestJS modular monolith with 16 business/platform modules, PostgreSQL + PostGIS and a Flutter client. The v0.4 SDS addendum is the current source for component boundaries, support flows, data retention caveats and provider selection.
+The current backend is a NestJS modular monolith with 16 business/platform modules, PostgreSQL + PostGIS and a Flutter client. The v0.5 SDS addendum is the current source for component boundaries, support flows, data retention caveats and provider selection.
 
 ## Current source diagrams
 
 | Source | Shows |
 | --- | --- |
-| [`uml/fig1-system-components.puml`](uml/fig1-system-components.puml) | Mobile app, public/staff/venue clients, API, database and external providers. E-mail is Brevo first, then SendGrid. |
+| [`uml/fig1-system-components.puml`](uml/fig1-system-components.puml) | Mobile app, public/staff/venue clients, API, database and external providers. E-mail uses Brevo as its only external provider. |
 | [`uml/fig2-backend-modules.puml`](uml/fig2-backend-modules.puml) | Current module dependencies including Support, its IEmail dependency and staff-action audit event. |
 | [`uml/er-diagram.puml`](uml/er-diagram.puml) | Database entity relationships, including current presence and support data. |
 
@@ -18,11 +18,11 @@ The code registers 22 TypeORM entities. `presence_visits` stores candidate/confi
 
 ## E-mail provider selection
 
-`IEmail` selects Brevo when both `BREVO_API_KEY` and `BREVO_FROM_EMAIL` are configured; otherwise it selects SendGrid when both `SENDGRID_API_KEY` and `SENDGRID_FROM_EMAIL` are configured. Without a complete pair it selects `FakeEmailAdapter`, which does not send externally. See [`docs/deploy.md`](../deploy.md) for production configuration and the SDS v0.4 for failure/retry behavior.
+`IEmail` selects Brevo when both `BREVO_API_KEY` and `BREVO_FROM_EMAIL` are configured. Otherwise it selects `FakeEmailAdapter`, which does not send externally. E-mail has no provider fallback. See [`docs/deploy.md`](../deploy.md) for production configuration and the SDS v0.5 for failure/retry behavior.
 
 ## References
 
-- [Current SRS v0.6](../specs/StudySpot_SRS_v0_6.docx)
-- [Current SDS v0.4](../specs/StudySpot_SDS_v0.4.docx)
+- [Current SRS v0.7](../specs/StudySpot_SRS_v0_7.docx)
+- [Current SDS v0.5](../specs/StudySpot_SDS_v0.5.docx)
 - [Support ticket design and implementation](../superpowers/specs/2026-11-29-support-tickets-design.md)
 - [Deployment notes](../deploy.md)

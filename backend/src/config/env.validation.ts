@@ -48,8 +48,6 @@ export const envValidationSchema = Joi.object({
   LLM_TIMEOUT_MS: Joi.number().integer().min(500).max(9000).default(5000),
   LLM_BREAKER_FAILURES: Joi.number().integer().min(1).default(5),
   LLM_BREAKER_OPEN_MS: Joi.number().integer().min(1000).default(30000),
-  SENDGRID_API_KEY: Joi.string().allow('').default(''),
-  SENDGRID_FROM_EMAIL: Joi.string().allow('').default(''),
   BREVO_API_KEY: Joi.string().allow('').default(''),
   BREVO_FROM_EMAIL: Joi.string().allow('').default(''),
   FCM_SERVICE_ACCOUNT_JSON: Joi.string().allow('').default(''),

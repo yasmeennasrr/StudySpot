@@ -1,34 +1,20 @@
 /**
- * Sends one test e-mail through the configured provider (Brevo, else SendGrid), reading the
- * keys from backend/.env. Never prints a key.
+ * Sends one test e-mail through Brevo, reading credentials from backend/.env. Never prints a key.
  *   npx ts-node scripts/send-test-email.ts you@example.com
  */
 import 'dotenv/config';
-import {
-  BrevoEmailAdapter,
-  SendGridEmailAdapter,
-} from '../src/adapters/email/email-adapter.module';
+import { BrevoEmailAdapter } from '../src/adapters/email/email-adapter.module';
 
 async function main(): Promise<void> {
   const to = process.argv[2];
   if (!to) throw new Error('Usage: npx ts-node scripts/send-test-email.ts <to-address>');
   const read = (name: string) => (process.env[name] ?? '').trim();
   const brevo = [read('BREVO_API_KEY'), read('BREVO_FROM_EMAIL')];
-  const sendgrid = [read('SENDGRID_API_KEY'), read('SENDGRID_FROM_EMAIL')];
-  const [name, adapter] =
-    brevo[0] && brevo[1]
-      ? ['Brevo', new BrevoEmailAdapter(brevo[0], brevo[1])]
-      : sendgrid[0] && sendgrid[1]
-        ? ['SendGrid', new SendGridEmailAdapter(sendgrid[0], sendgrid[1])]
-        : [null, null];
-  if (!adapter) {
-    throw new Error(
-      'Set BREVO_API_KEY and BREVO_FROM_EMAIL (or the SendGrid pair) in backend/.env',
-    );
+  if (!brevo[0] || !brevo[1]) {
+    throw new Error('Set BREVO_API_KEY and BREVO_FROM_EMAIL in backend/.env');
   }
-  console.log(
-    `Sending through ${name} from ${name === 'Brevo' ? brevo[1] : sendgrid[1]} to ${to} ...`,
-  );
+  const adapter = new BrevoEmailAdapter(brevo[0], brevo[1]);
+  console.log(`Sending through Brevo from ${brevo[1]} to ${to} ...`);
   await adapter.send({
     to,
     subject: 'StudySpot test e-mail',

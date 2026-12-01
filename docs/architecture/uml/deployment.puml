@@ -34,7 +34,7 @@ node "Google Cloud" as Google {
   component "Maps / Geocoding API" as Maps
   component "Firebase Cloud Messaging" as Fcm
 }
-node "SendGrid" as Sg
+node "Brevo" as Sg
 node "GitHub" as Gh {
   artifact "repo + Actions CI" as Repo
 }

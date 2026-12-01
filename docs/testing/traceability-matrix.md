@@ -4,7 +4,7 @@
 
 ## Summary
 
-**420** test cases: **405** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
+**418** test cases: **403** pass, **2** fail, **13** not run yet. They cover **177** requirement IDs.
 
 | Member | Test cases | Pass | Fail | Not run | Automated |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -13,7 +13,7 @@
 | M3 | 40 | 40 | 0 | 0 | 40 |
 | M4 | 33 | 33 | 0 | 0 | 33 |
 | M5 | 17 | 17 | 0 | 0 | 17 |
-| M6 | 80 | 71 | 0 | 9 | 77 |
+| M6 | 78 | 69 | 0 | 9 | 75 |
 | Yasmeen | 10 | 10 | 0 | 0 | 10 |
 
 | Level | Test cases |
@@ -23,7 +23,7 @@
 | Performance | 3 |
 | System | 3 |
 | System (manual) | 1 |
-| Unit | 214 |
+| Unit | 212 |
 | Unit (app) | 13 |
 | Widget | 16 |
 | Widget (app) | 4 |
@@ -79,7 +79,7 @@
 | EIR-010 | TC-M1-28, TC-M2-35, TC-M2-37, TC-M2-38, TC-M2-39, TC-M2-40, TC-M2-54 | Integration, Unit | ✅ all pass |
 | EIR-011 | TC-M1-01, TC-M1-03, TC-M1-12, TC-M1-34, TC-M1-37, TC-M1-38, TC-M1-39, TC-M1-40, TC-M1-41, TC-M3-35, TC-M2-40, TC-M6-08, TC-M6-09, TC-M6-42 | Unit, API layer, Integration | ✅ all pass |
 | EIR-012 | TC-M6-62 | Integration | ✅ all pass |
-| EIR-013 | TC-M6-16, TC-M6-29, TC-M6-30, TC-M6-36, TC-M6-37, TC-M1-168, TC-M1-169 | Unit, Integration | ✅ all pass |
+| EIR-013 | TC-M6-16, TC-M6-29, TC-M6-30, TC-M1-168, TC-M1-169 | Unit, Integration | ✅ all pass |
 | EIR-014 | TC-M6-71, TC-M6-80 | Integration, System | ⏳ 1 not run |
 | EIR-015 | TC-M2-26, TC-M2-28, TC-M2-29, TC-M2-30, TC-M2-31, TC-M2-32, TC-M2-33, TC-M2-34, TC-M2-48, TC-M2-75, TC-M1-76, TC-M1-84 | Unit, Integration | ✅ all pass |
 | FR-001 | TC-M2-01, TC-M2-03, TC-M2-04, TC-M5-02, TC-M5-03, TC-M5-04, TC-M5-05, TC-M5-06 | Unit | ✅ all pass |
@@ -535,8 +535,6 @@
 | TC-M6-33 | RWD-017 | State transition + error guessing (bad tokens) | Integration | pass | `backend/test/int/rewards.int-spec.ts` |
 | TC-M6-34 | SEC-001, FR-007 | Equivalence partitioning (no token) | Integration | pass | `backend/test/int/rewards.int-spec.ts` |
 | TC-M6-35 | PRIV-013, QR-007, QR-009 | Boundary value analysis (89 vs 91 days; 9:59 vs 10:00 min; 23:59 vs 24:00 h) | Integration | pass | `backend/test/int/rewards.int-spec.ts` |
-| TC-M6-36 | EIR-013 | Equivalence partitioning + error guessing (401, 503, timeout, network) | Unit | pass | `backend/test/unit/sendgrid-email.adapter.spec.ts` |
-| TC-M6-37 | EIR-013 | Decision table (key set / sender set) | Unit | pass | `backend/test/unit/sendgrid-email.adapter.spec.ts` |
 | TC-M6-38 | RWD-019, RWD-014 | Boundary value analysis | Unit | pass | `app/test/features/rewards/rewards_format_test.dart` |
 | TC-M6-39 | RWD-004, RWD-018, RWD-021 | Boundary value analysis (0, 4:59, 5:00 after activation) | Unit | pass | `app/test/features/rewards/rewards_format_test.dart` |
 | TC-M6-40 | RWD-004, RWD-005 | Equivalence partitioning (signed in / guest) | Unit | pass | `app/test/features/rewards/rewards_view_model_test.dart` |
@@ -638,7 +636,7 @@
 | TC-M1-166 | SUP (support design 2026-11-29) | State transition testing | Unit | pass | `app/test/core/session_test.dart` |
 | TC-M1-167 | SUP (support design 2026-11-29) | Decision table testing | Unit | pass | `app/test/core/router_test.dart` |
 | TC-M1-168 | EIR-013 | Equivalence partitioning + error guessing (401, 400, timeout, network) | Unit | pass | `backend/test/unit/brevo-email.adapter.spec.ts` |
-| TC-M1-169 | EIR-013 | Decision table (Brevo key/sender set; SendGrid key/sender set) | Unit | pass | `backend/test/unit/brevo-email.adapter.spec.ts` |
+| TC-M1-169 | EIR-013 | Decision table (complete Brevo pair vs incomplete/no configuration) | Unit | pass | `backend/test/unit/brevo-email.adapter.spec.ts` |
 
 ## Sheet problems
 

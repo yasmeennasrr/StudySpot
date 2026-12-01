@@ -208,7 +208,7 @@ Use whatever base-URL setting the coupon e-mail already uses.
 - **Reply:** "StudySpot support replied to SUP-XXXXXX", with the reply text and the link.
   Students don't get e-mails about their own replies.
 - The e-mails never say whether an account exists.
-- **Provider selection:** production selects Brevo when `BREVO_API_KEY` and `BREVO_FROM_EMAIL` are both set; otherwise it selects SendGrid when both SendGrid variables are set. With neither complete pair, `FakeEmailAdapter` records mail for development/tests and sends nothing externally. Provider failure is saved on the ticket; an admin may resend. See SDS v0.4 Section 14.5.
+- **Provider selection:** Brevo is the only supported external provider. It is selected when `BREVO_API_KEY` and `BREVO_FROM_EMAIL` are both set. If either is missing, `FakeEmailAdapter` records mail for development/tests and sends nothing externally. No alternate provider or fallback is supported. Provider failure is saved on the ticket; an admin may resend. See SDS v0.5 Section 14.5.
   `FakeEmailAdapter` currently logs only the subject (`email-adapter.module.ts:72-73`).
   For local work, when `NODE_ENV !== 'production'` the support module logs the support
   link at debug level so a developer can open it. In production the token never reaches
