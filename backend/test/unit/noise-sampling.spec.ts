@@ -105,6 +105,8 @@ describe('Gemini audio adapter (AI-023, SDS Table 3)', () => {
     expect(sent.contents[0].parts[1]).toEqual({
       inlineData: { mimeType: 'audio/wav', data: audio.toString('base64') },
     });
+    // Minimal thinking by default, or the one-word answer misses the 8-second limit.
+    expect(sent.generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'minimal' });
     expect(parseNoiseWord('"Noisy"\n')).toBe(3);
     expect(parseNoiseWord(' moderate.')).toBe(2);
     expect(parseNoiseWord('inconclusive')).toBe('inconclusive');
@@ -121,6 +123,26 @@ describe('Gemini audio adapter (AI-023, SDS Table 3)', () => {
     const result = adapter.classifyNoise(Buffer.from('x'), 'audio/wav', 8000);
     if (expected === 'fail') await expect(result).rejects.toBeInstanceOf(AdapterUnavailableError);
     else await expect(result).resolves.toBe(expected);
+  });
+
+  it('TC-M1-77 thinking can be set or left to the model (GEMINI_AUDIO_THINKING)', async () => {
+    const bodies: { generationConfig: Record<string, unknown> }[] = [];
+    const fetchFn = (async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify(reply('noisy')), { status: 200 });
+    }) as unknown as typeof fetch;
+    await new GeminiAudioAdapter('k', { fetchFn, thinkingLevel: 'low' }).classifyNoise(
+      Buffer.from('x'),
+      'audio/wav',
+      8000,
+    );
+    await new GeminiAudioAdapter('k', { fetchFn, thinkingLevel: '' }).classifyNoise(
+      Buffer.from('x'),
+      'audio/wav',
+      8000,
+    );
+    expect(bodies[0].generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+    expect(bodies[1].generationConfig).not.toHaveProperty('thinkingConfig');
   });
 
   it('TC-M1-77 gives up after the time limit (8 s in production)', async () => {

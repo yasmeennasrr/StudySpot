@@ -41,7 +41,11 @@ export const envValidationSchema = Joi.object({
   GEMINI_API_KEY: Joi.string().allow('').default(''),
   // Noise sampling (PB-19): gemini | loudness | fake. Empty: Gemini with a key, else loudness.
   AUDIO_AI_PROVIDER: Joi.string().valid('', 'gemini', 'loudness', 'fake').default(''),
-  GEMINI_AUDIO_MODEL: Joi.string().allow('').default('gemini-3.8-flash'),
+  GEMINI_AUDIO_MODEL: Joi.string().allow('').default('gemini-3.5-flash-lite'),
+  // Thinking for the one-word noise answer: 'minimal' keeps it inside the 8-second limit.
+  GEMINI_AUDIO_THINKING: Joi.string()
+    .valid('', 'minimal', 'low', 'medium', 'high')
+    .default('minimal'),
   GEMINI_LLM_MODEL: Joi.string().allow('').default('gemini-3.5-flash-lite'),
   GEMINI_LLM_THINKING: Joi.string().valid('', 'minimal', 'low', 'medium', 'high').default('minimal'),
   LLM_PROVIDER: Joi.string().valid('', 'gemini', 'fake').default(''),
