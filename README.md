@@ -2,7 +2,7 @@
 
 StudySpot is a mobile app that helps students find a good place to study right now. It combines study-specific café information with crowd, noise and Wi-Fi conditions. Each condition is labelled Current, "X hours ago", or an estimate based on historical data, and never shown as more recent than it is. Students earn points for short receipt-QR surveys and spend them on café coupons, and StudyMatch, an AI assistant, recommends places from real data only.
 
-Software Engineering project, AUC, Fall 2026. Requirements: SRS v0.4; design: SDS v0.3 (Milestone 2).
+Software Engineering project, AUC, Fall 2026. Requirements: [SRS v0.8](docs/specs/StudySpot_SRS_v0_8.docx); design: [SDS v0.6](docs/specs/StudySpot_SDS_v0.6.docx). Older versions in `docs/specs/` are kept for history.
 
 ## Architecture in one picture
 
@@ -25,6 +25,7 @@ backend/             NestJS API: modules, contracts, database, tests
 contracts/openapi.yaml   the API contract between app and backend
 docs/architecture/   UML (PlantUML sources + rendered PNGs)
 docs/testing/        test plan, test cases, traceability matrix
+  independent/       independent test report, test cases and unit tests (2026-12-01)
 docs/deploy.md       Render + Supabase deployment
 ```
 
@@ -59,6 +60,8 @@ Local API: <http://localhost:3000/api/v1> · Interactive docs: <http://localhost
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the team rules, branches and pull requests.
 
 ## Sprint 1 status (Milestone 2)
+
+> Historical snapshot from Milestone 2. For the current implemented scope see SRS v0.8 Section 8 and SDS v0.6 Section 15; known deviations found by the independent test review are listed in SRS v0.8 Section 8.6.
 
 Everything below is merged into `main`, tested in CI, and running on the live API.
 
